@@ -2,7 +2,9 @@
 
 [Ouvrir en réalité augmentée](https://miikeydev.github.io/clay-and-cocoa/) · [Voir sans caméra](https://miikeydev.github.io/clay-and-cocoa/?preview=1) · [Afficher la carte sur tablette](https://miikeydev.github.io/clay-and-cocoa/carte.html)
 
-Posez la carte sur une table et cadrez-la entièrement, légèrement de biais pour voir les émaux. La caméra s’active après un appui sur le bouton. Le traitement vidéo est local. La scène se met en pause en cas de perte du suivi et reprend au même instant. Le bouton Rejouer relance les 21,5 secondes de transformation.
+Posez la carte sur une table et cadrez-la entièrement une première fois. La caméra s’active après un appui sur le bouton. Le traitement vidéo est local. Après la première détection, les tasses restent visibles et l’animation continue même si la carte sort du cadre. Le bouton Rejouer relance les 21,5 secondes de transformation.
+
+Quand l’image devient illisible, la rotation du téléphone prend le relais. Sans capteurs, la scène s’incline progressivement de profil. La position reste approximative pendant cette période, surtout si vous déplacez le téléphone latéralement. Les tasses se recalent en douceur quand la carte redevient visible.
 
 Le QR ouvre la page. Pour le suivi, MindAR utilise l’image du recto. Si le suivi décroche, un second détecteur compare les contours et les couleurs de la carte. Il fonctionne mieux sur un support uni clair, avec les quatre coins visibles. Pour désactiver ce détecteur, ajouter `?outline=0`.
 

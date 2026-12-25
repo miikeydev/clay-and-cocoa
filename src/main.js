@@ -5,6 +5,7 @@ import {makeGilt} from './gilt.js'
 import {makeTracking} from './tracking.js'
 import {makeVertical} from './vertical.js'
 import {makeCardRelay} from './card-relay.js'
+import {makeContinuity} from './continuity.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const orbitButton=$('orbit')
@@ -17,6 +18,7 @@ function elapsedFromURL(){return Math.max(0,Number(params.get('t'))||0)}
 let ar,renderer,camera,scene,anchor,elapsed=0,update,tracking=false,started=false
 const root=new T.Group(),table=new T.Group(),stable=new T.Group()
 const tracker=makeTracking()
+const continuity=makeContinuity()
 const vertical=makeVertical()
 let lastMind=-Infinity,lastRelay=-Infinity
 let orbit=false,arScale=1
@@ -66,9 +68,9 @@ function toggleOrbit(){
   table.add(root)
   root.scale.setScalar(arScale)
   tracker.reset()
-  tracking=false
-  scan.hidden=$('home').hidden=false
-  again.hidden=true
+  tracking=continuity.started
+  scan.hidden=$('home').hidden=tracking
+  again.hidden=!tracking||elapsed<duration
  }
 }
 async function run(){
@@ -115,12 +117,7 @@ async function run(){
   stable.add(table)
   document.addEventListener('visibilitychange',()=>{
    tracker.reset()
-   if(orbit)return
-   tracking=false
-   stable.visible=false
-   scan.hidden=false
-   $('home').hidden=false
-   again.hidden=true
+   lastMind=lastRelay=-Infinity
   })
   $('note').textContent='Autorise la caméra pour révéler la surprise.'
   await Promise.all([story,ar.start()])
@@ -160,15 +157,16 @@ async function run(){
      tracker.observe(pose,now,up)
     }
    }
-   tracking=tracker.visible(now)
+   const measured=tracker.visible(now)
+   tracking=continuity.update(measured?tracker.matrix:null,tracker.lastSample,
+    vertical.orientation(),now,dt,camera.projectionMatrix)
    stable.visible=tracking
    if(tracking){
-    stable.matrix.copy(tracker.matrix)
+    stable.matrix.copy(continuity.matrix)
     stable.matrixWorldNeedsUpdate=true
    }
    if(tracking!==wasTracking){
     scan.hidden=tracking
-    if(!tracking)scan.querySelector('span').textContent='Relève un peu le téléphone'
     $('home').hidden=tracking
     again.hidden=true
    }
@@ -177,7 +175,7 @@ async function run(){
    if(!paused&&wasTracking)elapsed+=dt
    if(!orbit)frame?.(camera,wasTracking?dt:0)
    update(elapsed,orbit?galleryCamera:camera)
-   if(!orbit)gilt?.(elapsed,camera)
+   if(!orbit)gilt?.(elapsed,camera,continuity.light)
    const second=Math.floor(elapsed)
    if(stage.dataset.second!==String(second))stage.dataset.second=second
    again.hidden=!preview&&!orbit&&elapsed<duration

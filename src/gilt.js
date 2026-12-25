@@ -37,7 +37,7 @@ function gold(){
 }
 export function makeGilt(root){
  const view=new T.Vector3(),direction=new T.Vector3()
- const uniforms={mask:{value:gold()},sweep:{value:0},clockTime:{value:0},flash:{value:0}}
+ const uniforms={mask:{value:gold()},sweep:{value:0},clockTime:{value:0},flash:{value:0},visibility:{value:1}}
  const mat=new T.ShaderMaterial({
   transparent:true,depthWrite:false,uniforms,
   vertexShader:`
@@ -49,7 +49,7 @@ export function makeGilt(root){
   fragmentShader:`
    varying vec2 coord;
    uniform sampler2D mask;
-   uniform float sweep,clockTime,flash;
+   uniform float sweep,clockTime,flash,visibility;
    void main(){
     vec3 detail=texture2D(mask,vec2(coord.x,1.-coord.y)).rgb;
     float axis=coord.x+.52*coord.y;
@@ -69,7 +69,7 @@ export function makeGilt(root){
     float lit=detail.b*(.28+.17*sin(1.38*clockTime+coord.x*31.)+.42*band);
     float bright=min(.98,gleam+lit+warm);
     vec3 tint=mix(vec3(1.,.51,.13),vec3(1.,.97,.78),core*detail.r);
-    gl_FragColor=vec4(tint,bright);
+    gl_FragColor=vec4(tint,bright*visibility);
     #include <colorspace_fragment>
    }`
  })
@@ -79,7 +79,9 @@ export function makeGilt(root){
  film.renderOrder=-5
  root.add(film)
  let filtered,last=0
- return (time,camera)=>{
+ return (time,camera,visibility=1)=>{
+  film.visible=visibility>.01
+  uniforms.visibility.value=visibility
   camera.getWorldPosition(view)
   root.worldToLocal(view)
   direction.copy(view).normalize()

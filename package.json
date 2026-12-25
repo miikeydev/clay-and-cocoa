@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "test": "node tools/test.mjs",
-    "check:math": "node tools/check-reacquisition.mjs && node tools/check-framing.mjs && node tools/check-table.mjs && node tools/check-animation.mjs && node tools/check-orbit.mjs && node tools/check-outline.mjs",
+    "check:math": "node tools/check-reacquisition.mjs && node tools/check-framing.mjs && node tools/check-table.mjs && node tools/check-animation.mjs && node tools/check-orbit.mjs && node tools/check-outline.mjs && node tools/check-continuity.mjs",
     "dev": "vite",
     "build": "vite build",
     "target": "node tools/target.mjs"

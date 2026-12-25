@@ -87,6 +87,6 @@ export function makeTracking(){
   count=0
   last=now
  }
- return {observe,visible,reset,matrix}
+ return {observe,visible,reset,matrix,get lastSample(){return last}}
 }
 const identity=new Quaternion()
