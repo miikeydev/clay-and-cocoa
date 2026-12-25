@@ -3,6 +3,7 @@ import {makeStory,duration} from './story.js'
 import {makeFraming} from './framing.js'
 import {makeGilt} from './gilt.js'
 import {makeTracking} from './tracking.js'
+import {makeVertical} from './vertical.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const params=new URLSearchParams(location.search)
@@ -12,6 +13,7 @@ function elapsedFromURL(){return Math.max(0,Number(params.get('t'))||0)}
 let ar,renderer,camera,scene,anchor,elapsed=0,update,tracking=false,started=false
 const root=new T.Group(),table=new T.Group(),stable=new T.Group()
 const tracker=makeTracking()
+const vertical=makeVertical()
 table.add(root)
 function placeCamera(){
  const w=stage.clientWidth,h=stage.clientHeight
@@ -28,6 +30,7 @@ function resize(){
 }
 async function run(){
  start.disabled=true
+ if(!preview&&params.get('tilt')!=='0')await vertical.start()
  $('note').textContent='Préparation de la scène…'
  const story=makeStory(root,preview)
  story.catch(()=>{}) // Both branches await it, including while the camera prompt is open.
@@ -63,7 +66,8 @@ async function run(){
   renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
   anchor=ar.addAnchor(0)
   anchor.onTargetUpdate=()=>{
-   if(!document.hidden)tracker.observe(anchor.group.visible?anchor.group.matrix:null,performance.now())
+   const now=performance.now()
+   if(!document.hidden)tracker.observe(anchor.group.visible?anchor.group.matrix:null,now,vertical.read(now))
   }
   stable.matrixAutoUpdate=false
   stable.visible=false
@@ -129,6 +133,7 @@ async function run(){
  })
 }
 function stop(){
+ vertical.stop()
  renderer?.setAnimationLoop(null)
  ar?.video?.srcObject?.getTracks().forEach(track=>track.stop())
  ar?.controller?.stopProcessVideo()
@@ -152,5 +157,10 @@ again.onclick=()=>{elapsed=0;paused=false}
 window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&started)location.reload()})
 if(preview)run().catch(fail)
-else start.onclick=()=>run().catch(fail)
+else{
+ if(typeof window.DeviceOrientationEvent?.requestPermission==='function'&&params.get('tilt')!=='0'){
+  document.querySelector('main small').textContent='L’accès au mouvement est facultatif. Il aide à garder la scène à plat.'
+ }
+ start.onclick=()=>run().catch(fail)
+}
 

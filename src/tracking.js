@@ -8,6 +8,7 @@ export function makeTracking(){
  const sample=new Vector3(),rot=new Quaternion(),size=new Vector3()
  const position=new Vector3(),rotation=new Quaternion()
  const candidate=new Vector3(),candidateRot=new Quaternion()
+ const oldUp=new Vector3(),newUp=new Vector3(),swing=new Quaternion(),flat=new Quaternion()
  let locked=false,count=0,last=-Infinity,seen=-Infinity,missing=false
  function reset(){
   locked=false
@@ -18,7 +19,7 @@ export function makeTracking(){
   if(locked&&now-last>(missing?155:340))reset()
   return locked
  }
- function observe(input,now){
+ function observe(input,now,up=null){
   visible(now)
   if(now-seen>320)count=0
   seen=now
@@ -28,7 +29,7 @@ export function makeTracking(){
    return
   }
   raw.copy(input)
-  correct(raw)
+  correct(raw,up)
   raw.decompose(sample,rot,size)
   if(size.x<=0||Math.abs(size.y/size.x-1)>.05||Math.abs(size.z/size.x-1)>.05||
      sample.z>=-size.x*.75||raw.elements[10]<=0){
@@ -68,7 +69,16 @@ export function makeTracking(){
    position.x+=(sample.x-position.x)*pan
    position.y+=(sample.y-position.y)*pan
    position.z+=(sample.z-position.z)*response(depth,.005,.065,5)
-   rotation.slerp(rot,response(angle,.016,.17,4))
+   // Follow a walk around the card independently of noisy changes of tilt.
+   // Retain stronger tilt suppression when the sensor isn't available.
+   oldUp.set(0,0,1).applyQuaternion(rotation)
+   newUp.set(0,0,1).applyQuaternion(rot)
+   swing.setFromUnitVectors(newUp,oldUp)
+   flat.copy(rot).premultiply(swing)
+   rotation.slerp(flat,response(rotation.angleTo(flat),.004,.065,12))
+   const tilt=oldUp.angleTo(newUp)
+   swing.invert().slerp(identity,1-(up?response(tilt,.004,.065,12):response(tilt,.016,.17,4)))
+   rotation.premultiply(swing).normalize()
   }
   const z=Math.exp(position.z)*size.x
   matrix.compose(sample.set(position.x*z,position.y*z,-z),rotation,size.setScalar(size.x))
@@ -79,3 +89,4 @@ export function makeTracking(){
  }
  return {observe,visible,reset,matrix}
 }
+const identity=new Quaternion()

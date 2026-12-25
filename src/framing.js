@@ -31,7 +31,8 @@ export function fitPair(matrix,projection){
 }
 export function makeFraming(anchor,scene,stage){
  const matrix=new T.Matrix4(),finger=new Map()
- let scale=0,zoom=1,requested=0,goal=0,headroom=0
+ let scale=0,zoom=1,requested=0,goal=0
+ let tap,lastTap=-Infinity
  const span=()=>{
   const [a,b]=finger.values()
   return Math.hypot(a.x-b.x,a.y-b.y)
@@ -40,6 +41,7 @@ export function makeFraming(anchor,scene,stage){
   if(finger.size===2)return
   stage.setPointerCapture(e.pointerId)
   finger.set(e.pointerId,e)
+  tap=finger.size===1&&e.pointerType==='touch'?e:null
   if(finger.size===2){
    zoom=scale||naturalScale
    requested=zoom/Math.max(1,span())
@@ -47,13 +49,22 @@ export function makeFraming(anchor,scene,stage){
  })
  stage.addEventListener('pointermove',e=>{
   if(!finger.has(e.pointerId))return
+  if(tap&&Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)>12)tap=null
   finger.set(e.pointerId,e)
   if(finger.size===2)zoom=T.MathUtils.clamp(requested*span(),.65,12)
+ })
+ const refit=()=>{requested=0;goal=0}
+ stage.addEventListener('pointerup',e=>{
+  if(tap&&e.pointerId===tap.pointerId&&e.timeStamp-tap.timeStamp<280){
+   if(e.timeStamp-lastTap<340)refit()
+   lastTap=e.timeStamp
+  }
+  tap=null
  })
  for(const name of ['pointerup','pointercancel','lostpointercapture']){
   stage.addEventListener(name,e=>finger.delete(e.pointerId))
  }
- stage.addEventListener('dblclick',()=>{requested=0;zoom=1})
+ stage.addEventListener('dblclick',refit)
  function fit(camera){
   anchor.updateWorldMatrix(true,false)
   camera.updateMatrixWorld()
@@ -61,19 +72,11 @@ export function makeFraming(anchor,scene,stage){
   return fitPair(matrix,camera.projectionMatrix)
  }
  return (camera,dt)=>{
-  const desired=requested?zoom:fit(camera)
-  if(!scale||!dt){
-   scale=goal=desired
-   headroom=0
-  }else if(requested)goal=zoom
-  else if(desired<goal*.96){
-   goal=desired
-   headroom=0
-  }else if(desired>goal*1.10){
-   headroom+=dt
-   if(headroom>.36)goal=desired
-  }else headroom=0
-  scale=T.MathUtils.damp(scale,goal,requested?19:goal<scale?14:3.5,dt)
+  // Fit once. Moving to the side, approaching the card or losing sight
+  // of it must never move the feet of the cups relative to the print.
+  if(requested)goal=zoom
+  else if(!goal)goal=fit(camera)
+  scale=scale?T.MathUtils.damp(scale,goal,requested?19:10,dt):goal
   scene.scale.setScalar(scale)
   return scale
  }

@@ -121,8 +121,11 @@ export function makeSteam(root){
   right.setFromMatrixColumn(cameraInScene,0).normalize()
   up.setFromMatrixColumn(cameraInScene,1).normalize()
   view.setFromMatrixColumn(cameraInScene,2).normalize()
+  // Anchor the meeting point above the clay. Lift it in screen space
+  // only as needed to clear the rims, especially from straight overhead.
   const clearance=.122+.13*Math.abs(up.x)
-  point.set(0,.202,0).addScaledVector(up,clearance+.002*sin(seconds*1.25))
+  const lift=.119*Math.max(0,up.y)
+  point.set(0,.202+lift,0).addScaledVector(up,clearance-lift*up.y+.002*sin(seconds*1.25))
   point.addScaledVector(right,.002*sin(seconds*.97))
   flows.forEach(f=>f(time,view,right,up,point,seconds))
   haze.position.copy(point).addScaledVector(up,.09)

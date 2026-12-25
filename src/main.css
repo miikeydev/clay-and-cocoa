@@ -17,7 +17,7 @@ main::before{
 h1{font:normal clamp(39px,12.7vw,72px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.043em;margin:12px 0 0;text-shadow:0 2px 14px #0a1039}
 i{color:var(--gold)}
 p{max-width:278px;line-height:1.55;text-wrap:balance;color:#fff7eb;margin:20px auto clamp(26px,5vh,48px);text-shadow:0 1px 5px #0a1039}
-small{font-size:12px;line-height:1.4;margin-bottom:8px;color:#ffefdb;text-shadow:0 1px 6px #161230}
+small{font-size:12px;line-height:1.4;margin-bottom:8px;max-width:290px;color:#ffefdb;text-shadow:0 1px 6px #161230}
 button,a{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:none;color:inherit;min-height:44px}
 button{color:#171839;background:linear-gradient(130deg,#ffecc5,#ffd090);border:1px solid #ffebc4;border-radius:40px;padding:15px 32px;font-weight:600;box-shadow:0 4px 24px #120b3c4d}
 button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:5px}
 .skip span{font-size:18px}
 #scan{pointer-events:none;display:grid;place-items:center}
 .guide{
- width:min(53vw,32vh);aspect-ratio:63/88;border:2px solid #fff3d4;border-radius:15px;
+ width:min(30vw,25vh);aspect-ratio:63/88;border:2px solid #fff3d4;border-radius:12px;
  --corner:linear-gradient(#000 0 0);
  -webkit-mask:var(--corner) left top,var(--corner) right top,var(--corner) right bottom,var(--corner) left bottom;
  mask:var(--corner) left top,var(--corner) right top,var(--corner) right bottom,var(--corner) left bottom;
