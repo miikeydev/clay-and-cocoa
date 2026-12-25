@@ -26,6 +26,14 @@ button:disabled{cursor:wait}
 button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:5px}
 .skip{margin-top:12px;font-size:14px;color:#fff7ee;text-shadow:0 1px 5px #080828}
 .skip span{font-size:18px}
+#tableMode{margin-top:12px;padding:11px 26px;background:#13193398;border:1px solid #ffdc988c;color:#ffe7c0}
+#xrOverlay{position:fixed;inset:0;pointer-events:none;background:transparent}
+#xrOverlay button{pointer-events:auto;font-size:15px;padding:11px 20px}
+#xrOverlay button:disabled{opacity:.6;cursor:default}
+#xrBar{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:12px;width:100%;padding:0 12px}
+#xrHelp{color:#fff4dc;text-align:center;width:100%;font-size:15px;text-shadow:0 1px 5px #000,0 1px 12px #000}
+#xrMove,#xrExit{background:#111735e8;border:1px solid #fbcd907d;color:#ffe5b8}
+#xrOverlay #xrExit{position:absolute;top:max(18px,env(safe-area-inset-top));right:16px;width:44px;height:44px;font-size:25px;padding:0}
 #scan{pointer-events:none;display:grid;place-items:center}
 .guide{
  width:min(30vw,25vh);aspect-ratio:63/88;border:2px solid #fff3d4;border-radius:12px;

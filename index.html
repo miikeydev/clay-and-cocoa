@@ -19,10 +19,20 @@
 <h1>Juste pour <i>toi</i></h1>
 <p id="note" role="status">Pose la carte à plat, puis cadre-la en entier avec ton téléphone.</p>
 <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4"/></svg>Ouvrir la caméra</button>
+<button id="tableMode" hidden>Fixer sur la table</button>
 <a class="skip" href="?preview=1">Découvrir sans caméra <span aria-hidden="true">→</span></a>
 </div>
 <small>Les images restent sur ton téléphone.</small>
 </main>
+<div id="xrOverlay" hidden>
+ <button id="xrExit" aria-label="Quitter le mode table">×</button>
+ <div id="xrBar">
+  <div id="xrHelp" role="status">Balaye doucement la table avec le téléphone.</div>
+  <button id="xrPlace" disabled>Poser ici</button>
+  <button id="xrMove" hidden>Replacer</button>
+  <button id="xrReplay" hidden>Rejouer</button>
+ </div>
+</div>
 <div id="scan" role="status" hidden><div class="guide"></div><span>Cadre toute la carte</span></div>
 <a id="home" href="./" aria-label="Retour à l’accueil" hidden>×</a>
 <div id="controls">

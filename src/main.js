@@ -6,6 +6,7 @@ import {makeTracking} from './tracking.js'
 import {makeVertical} from './vertical.js'
 import {makeCardRelay} from './card-relay.js'
 import {makeContinuity} from './continuity.js'
+import {offerTable} from './xr-table.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const orbitButton=$('orbit')
@@ -57,6 +58,7 @@ function toggleOrbit(){
  document.body.classList.toggle('orbit',orbit)
  orbitButton.textContent=orbit?'Retour AR':'Vue 3D'
  if(orbit){
+  renderer.domElement.style.opacity='1'
   arScale=root.scale.x
   gallery.add(root)
   root.scale.setScalar(1)
@@ -68,12 +70,13 @@ function toggleOrbit(){
   table.add(root)
   root.scale.setScalar(arScale)
   tracker.reset()
-  tracking=continuity.started
-  scan.hidden=$('home').hidden=tracking
-  again.hidden=!tracking||elapsed<duration
+  tracking=false
+  scan.hidden=$('home').hidden=continuity.started
+  again.hidden=true
  }
 }
 async function run(){
+ $('tableMode').hidden=true
  start.disabled=true
  if(!preview&&params.get('tilt')!=='0')await vertical.start()
  $('note').textContent='Préparation de la scène…'
@@ -159,15 +162,16 @@ async function run(){
    }
    const measured=tracker.visible(now)
    tracking=continuity.update(measured?tracker.matrix:null,tracker.lastSample,
-    vertical.orientation(),now,dt,camera.projectionMatrix)
+    vertical.orientation(),now,dt)
+   const opacity=String(continuity.opacity)
+   if(renderer.domElement.style.opacity!==opacity)renderer.domElement.style.opacity=opacity
    stable.visible=tracking
    if(tracking){
     stable.matrix.copy(continuity.matrix)
     stable.matrixWorldNeedsUpdate=true
    }
    if(tracking!==wasTracking){
-    scan.hidden=tracking
-    $('home').hidden=tracking
+    scan.hidden=$('home').hidden=continuity.started
     again.hidden=true
    }
   }
@@ -211,6 +215,7 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&started)location.reload()})
 if(preview)run().catch(fail)
 else{
+ offerTable()
  if(typeof window.DeviceOrientationEvent?.requestPermission==='function'&&params.get('tilt')!=='0'){
   document.querySelector('main small').textContent='L’accès au mouvement est facultatif. Il aide à garder la scène à plat.'
  }
