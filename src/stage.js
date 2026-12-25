@@ -3,7 +3,8 @@ import {paint,radial,decal,starPath,tau,sin,cos,ease,smooth,generator} from './h
 
 export function makeStage(root,preview){
  const shade=radial([[0,'#130924fd'],[.36,'#170d25bc'],[.65,'#140f243f'],[1,'#54110500']])
- const shadows=[-1,1].map(()=>decal(root,shade,.35,.30,.001,-1))
+ const shadows=[-1,1].map(()=>decal(root,shade,.32,.28,.001,-1))
+ const contact=[-1,1].map(()=>decal(root,shade,.218,.206,.0013,0))
  const glow=decal(root,radial([[0,'#fffaeaff'],[.4,'#ffbd719a'],[1,'#f8954d00']]),1,.72,.0001,-4)
  const sparkle=paint(96,96,c=>{
   const g=c.createRadialGradient(48,48,0,48,48,48)
@@ -66,6 +67,9 @@ export function makeStage(root,preview){
    plane.position.z=.006
    plane.scale.setScalar(ease(time,.38,1.58)*(.9+.16*ease(time,3.1,5.3)))
    plane.material.opacity=.52+.43*ease(time,1.6,2.9)
+   contact[i].position.x=(i?1:-1)*sep
+   contact[i].scale.setScalar(ease(time,.4,1.6)*(.62+.42*ease(time,3.4,5.5)))
+   contact[i].material.opacity=.8
   })
   uniforms.time.value=time
   uniforms.strength.value.set(appear*(.68+.25*flare),ease(time,9.3,12.6))

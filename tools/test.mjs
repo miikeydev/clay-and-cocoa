@@ -18,7 +18,7 @@ await inBrowser(async(page,base)=>{
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
  page.setDefaultTimeout(60000)
- await page.goto(url+'?preview=1&t=14')
+ await page.goto(url+'?preview=1&t=23')
  await page.waitForSelector('#again:visible')
  await page.waitForTimeout(1000)
  await page.screenshot({path:'test-output/preview.png'})
@@ -26,7 +26,7 @@ await inBrowser(async(page,base)=>{
  await page.waitForFunction(()=>+document.querySelector('#stage').dataset.second<2)
  console.log('preview and replay OK')
  await page.setViewportSize({width:390,height:844})
- await page.goto(url+'?preview=1&t=14')
+ await page.goto(url+'?preview=1&t=23')
  await page.waitForSelector('#again:visible')
  await page.screenshot({path:'test-output/portrait.png'})
  await page.setViewportSize({width:960,height:720})

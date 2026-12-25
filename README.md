@@ -2,7 +2,7 @@
 
 [Ouvrir en réalité augmentée](https://miikeydev.github.io/clay-and-cocoa/) · [Voir sans caméra](https://miikeydev.github.io/clay-and-cocoa/?preview=1) · [Afficher la carte sur tablette](https://miikeydev.github.io/clay-and-cocoa/carte.html)
 
-Posez la carte sur une table et cadrez-la entièrement, légèrement de biais pour voir les émaux. La caméra s’active après un appui sur le bouton. Le traitement vidéo est local. La scène se met en pause en cas de perte du suivi et reprend au même instant. Le bouton Rejouer relance les 13 secondes de transformation.
+Posez la carte sur une table et cadrez-la entièrement, légèrement de biais pour voir les émaux. La caméra s’active après un appui sur le bouton. Le traitement vidéo est local. La scène se met en pause en cas de perte du suivi et reprend au même instant. Le bouton Rejouer relance les 21,5 secondes de transformation.
 
 ## Lancer
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Ouvrir l’URL locale de Vite et ajouter `?preview=1` pour voir la scène sans caméra. Faire glisser pour changer d’angle. Ajouter `&t=14` pour figer la scène finale. Pour le suivi, utiliser HTTPS ou localhost.
+Ouvrir l’URL locale de Vite et ajouter `?preview=1` pour voir la scène sans caméra. Faire glisser pour changer d’angle. Ajouter `&t=23` pour figer la scène finale. Pour le suivi, utiliser HTTPS ou localhost.
 
 ## Remplacer la cible
 
@@ -45,6 +45,5 @@ L’URL reste identique. Imprimer [la planche A4](print/Toits/Paris-A4.pdf) à 1
 
 - [Fichier Blender](art/cups.blend) avec formes Ball et Bowl, textures intégrées, studio et caméra. [Rendu de travail](art/study.png).
 - [Textures Soleil](art/soleil.png) et [Lune](art/lune.png) illustrées par le script `art/paint.py` (Pillow et NumPy).
-- [Modèle GLB](public/cups.glb) exporté par `art/kiln.py`. Le duo occupe environ 65 % de la largeur de la cible. La chronologie, les émaux, le chocolat et la vapeur sont animés dans Three.js à partir de `src/story.js`.
+- [Modèle GLB](public/cups.glb) exporté par `art/kiln.py`. Sur la carte de 63 mm, le duo peut atteindre environ 11,4 cm de large. La taille s’adapte à la distance. Écartez ou rapprochez deux doigts pour la régler à la main. Un double appui réactive le cadrage automatique. La chronologie, les émaux, le chocolat et la vapeur sont animés dans Three.js à partir de `src/story.js`.
 - MindAR 1.2.5 sous [licence MIT](src/mindar/LICENSE), avec adaptations locales pour Three.js, la lecture vidéo, la gestion des erreurs et le chargement dans le navigateur.
-

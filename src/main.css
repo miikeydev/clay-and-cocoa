@@ -13,3 +13,4 @@ a{margin-top:20px;color:#f1ddc2;font-size:14px;text-underline-offset:5px}
 #again,#scan{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;padding:11px 22px;background:#102034d9;color:#fff0d6;border:1px solid #fbcd9055;border-radius:40px;font-size:14px;font-weight:450}
 .preview #stage{background:radial-gradient(ellipse 66% 26% at 50% 73%, #49415c 0%, #262645 48%,transparent 86%),radial-gradient(ellipse at 48% 39%, #34426c, #191c3a 65%, #0c0e28)}
 canvas{display:block;touch-action:none}
+#stage{touch-action:none}

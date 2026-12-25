@@ -22,9 +22,10 @@ export function makeClay(root,material){
   const split=ease(time,1.5,3.55)
   const breath=sin(5.5*time)*.042*sin(Math.PI*p)
   const r=mix(.1146,.091,smooth(separation,0,.097))
-  const stretch=1+.1*sin(Math.PI*split)
+  const join=1-smooth(time,2.7,2.98)
+  const stretch=1+.10*sin(Math.PI*split)*join
   const neck=.012*(1-split)**2+.0001
-  const sy=p*(1+breath-.12*sin(Math.PI*split))
+  const sy=p*(1+breath-.12*sin(Math.PI*split)*join)
   clay.scale.set(p,sy,p)
   for(let i=0;i<=slices;i++){
    const x=(separation+r*stretch)*(-1+2*i/slices)

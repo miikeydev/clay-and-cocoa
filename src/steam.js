@@ -58,16 +58,20 @@ function plume(root,side){
  const stem=new T.CubicBezierCurve3(new V(),new V(),new V(),new V())
  const arc=new T.CubicBezierCurve3(new V(),new V(),new V(),new V())
  const crown=new T.CubicBezierCurve3(new V(),new V(),new V(),new V())
- return (time,view,right,up,point)=>{
+ return (time,view,right,up,point,seconds)=>{
   const progress=smooth(time,9.12+(side+1)*.12,12.95)*1.06
   if(!(mesh.visible=progress>0))return
-  uniforms.time.value=time
+  uniforms.time.value=seconds*.78
   uniforms.progress.value=progress
-  const breath=1+.026*sin(time*2.7)
+  const breath=1+.028*sin(seconds*2.1)+.09*sin(Math.PI*smooth(time,12.58,13.43))
   const base=(side===1?.193:.173)
+  const lateral=side*right.x
+  const bend=side*(1-Math.abs(right.x))
   stem.v0.set(side*.14,base,0)
-  stem.v1.copy(stem.v0).addScaledVector(up,.103).addScaledVector(right,side*(.004+.028*sin(time*2+side)))
-  stem.v2.copy(point).addScaledVector(up,-.024).addScaledVector(right,side*(.064+.014*cos(time*1.6)))
+  stem.v1.copy(stem.v0)
+  stem.v1.y+=.078
+  stem.v1.addScaledVector(up,.052).addScaledVector(right,.06*bend+.03*sin(seconds*1.5+side))
+  stem.v2.copy(point).addScaledVector(up,-.027).addScaledVector(right,lateral*(.073+.018*cos(seconds*1.32))+.059*bend)
   stem.v3.copy(point)
   const put=(v,x,y)=>v.copy(point).addScaledVector(up,breath*y).addScaledVector(right,side*x*breath)
   arc.v0.copy(point)
@@ -97,29 +101,31 @@ function plume(root,side){
 export function makeSteam(root){
  const flows=[plume(root,-1),plume(root,1)]
  const view=new V(),right=new V(),up=new V(),point=new V()
+ const cameraInScene=new T.Matrix4()
  const haze=new T.Sprite(new T.SpriteMaterial({
   map:radial([[0,'#ffb366c0'],[.47,'#ffa54e5c'],[1,'#ff8b3800']]),
   depthWrite:false,transparent:true,blending:T.AdditiveBlending
  }))
  root.add(haze)
  haze.scale.setScalar(.41)
- return (time,camera)=>{
+ return (time,camera,seconds)=>{
   if(!(haze.visible=time>9)){
    if(time<9)flows.forEach(f=>f(0))
    return
   }
   root.updateWorldMatrix(true,false)
-  camera.getWorldPosition(view)
-  root.worldToLocal(view)
-  view.y-=.24
-  view.normalize()
-  right.set(1,0,0).addScaledVector(view,-view.x).normalize()
-  up.crossVectors(view,right).normalize()
-  // Keep the heart above the cups on a flat card, even when viewed from overhead.
-  point.set(0,.202,0).addScaledVector(up,.115+.006*sin(time*1.9))
-  point.addScaledVector(right,.006*sin(time*1.25))
-  flows.forEach(f=>f(time,view,right,up,point))
+  camera.updateWorldMatrix(true,false)
+  cameraInScene.copy(root.matrixWorld).invert().multiply(camera.matrixWorld)
+  // Use the phone's up vector. Projecting the card's X axis becomes
+  // singular in profile and flips the heart over on the far side.
+  right.setFromMatrixColumn(cameraInScene,0).normalize()
+  up.setFromMatrixColumn(cameraInScene,1).normalize()
+  view.setFromMatrixColumn(cameraInScene,2).normalize()
+  const clearance=.122+.13*Math.abs(up.x)
+  point.set(0,.202,0).addScaledVector(up,clearance+.006*sin(seconds*1.45))
+  point.addScaledVector(right,.006*sin(seconds*.97))
+  flows.forEach(f=>f(time,view,right,up,point,seconds))
   haze.position.copy(point).addScaledVector(up,.09)
-  haze.material.opacity=ease(time,10.4,12.9)*(.45+.12*cos(time*2))
+  haze.material.opacity=ease(time,10.4,12.9)*(.45+.12*cos(seconds*1.5))+.36*Math.exp(-((time-12.72)**2)/.048)
  }
 }

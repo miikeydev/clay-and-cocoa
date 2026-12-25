@@ -4,6 +4,9 @@ import {makeClay,finish} from './clay.js'
 import {makeSteam} from './steam.js'
 import {makeCocoa} from './cocoa.js'
 import {makeStage} from './stage.js'
+import {makeHandle} from './handle.js'
+import {storyTime} from './timing.js'
+export {duration} from './timing.js'
 import {ease,smooth,sin,PI} from './helpers.js'
 
 function lighting(root){
@@ -26,6 +29,7 @@ function vessel(root,model,letter,i){
  cup.material=handle.material=mat
  const {Ball,Bowl}=cup.morphTargetDictionary
  const liquid=makeCocoa(group,i)
+ const pull=makeHandle(handle)
  return (time,sep)=>{
   if(!(group.visible=time>=2.98))return
   const t=time-i*.22
@@ -35,10 +39,7 @@ function vessel(root,model,letter,i){
   cup.morphTargetInfluences[Bowl]=open*(1-lift)
   group.scale.y=1+.09*sin(PI*lift)-.08*sin(PI*open)
   group.rotation.y=side*(1.55*(1-ease(t,3.05,6.6))-.065)
-  const grow=ease(t,5.1,6.68)
-  handle.visible=grow>.002
-  handle.scale.x=grow
-  handle.position.x=side*(i?.094:.103)*(1-grow)
+  pull(smooth(t,5.38,6.76))
   mat.userData.fired.value=smooth(t,5.98,7.8)
   liquid(time)
  }
@@ -51,11 +52,12 @@ export async function makeStory(root,preview){
  const clay=makeClay(root,finish())
  const cups=['L','R'].map((l,i)=>vessel(root,scene,l,i))
  const steam=makeSteam(root)
- return (time,camera)=>{
+ return (seconds,camera)=>{
+  const time=storyTime(seconds)
   const sep=.14*ease(time,1.5,3.55)
   stage(time,sep)
   clay(time,sep)
   cups.forEach(f=>f(time,sep))
-  steam(time,camera)
+  steam(time,camera,seconds)
  }
 }

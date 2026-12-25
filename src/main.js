@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {makeStory} from './story.js'
+import {makeStory,duration} from './story.js'
+import {makeFraming} from './framing.js'
 import {makeGilt} from './gilt.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
@@ -8,11 +9,12 @@ const preview=params.get('preview')==='1'
 let paused=preview&&params.has('t'),azimuth=0,elevation=.46
 function elapsedFromURL(){return Math.max(0,Number(params.get('t'))||0)}
 let ar,renderer,camera,scene,anchor,elapsed=0,update,tracking=false,started=false
-const root=new T.Group()
+const root=new T.Group(),table=new T.Group()
+table.add(root)
 function placeCamera(){
  const w=stage.clientWidth,h=stage.clientHeight
  camera.aspect=w/h
- const d=Math.max(1.25,1.30/camera.aspect)
+ const d=Math.max(1.18,1.05/camera.aspect)
  const radius=d*Math.cos(elevation)
  camera.position.set(radius*Math.sin(azimuth),.18+d*Math.sin(elevation),radius*Math.cos(azimuth))
  camera.lookAt(0,.18,0)
@@ -44,7 +46,7 @@ async function run(){
   }
   stage.onpointermove=e=>{
    if(!drag)return
-   azimuth=T.MathUtils.clamp(drag[2]-(e.clientX-drag[0])*.005,-.95,.95)
+   azimuth=drag[2]-(e.clientX-drag[0])*.008
    elevation=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.005,.12,1.55)
    placeCamera()
   }
@@ -58,8 +60,8 @@ async function run(){
   ;({renderer,camera,scene}=ar)
   renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
   anchor=ar.addAnchor(0)
-  root.rotation.x=Math.PI/2
-  anchor.group.add(root)
+  table.rotation.x=Math.PI/2
+  anchor.group.add(table)
   anchor.onTargetFound=()=>{tracking=true;scan.hidden=true}
   anchor.onTargetLost=()=>{tracking=false;scan.hidden=false;again.hidden=true}
   $('note').textContent='Autorise la caméra pour révéler la surprise.'
@@ -79,18 +81,20 @@ async function run(){
  started=true
  const marker=ar?.postMatrixs?.[0]?.elements
  const portrait=marker&&Math.abs(2*marker[13]/marker[0]-88/63)<.01
- const gilt=portrait?makeGilt(root):null
+ const gilt=portrait?makeGilt(table):null
+ const frame=portrait?makeFraming(table,root,stage):null
  let last=performance.now()
  renderer.setAnimationLoop(()=>{
   const now=performance.now(),dt=Math.min(.09,(now-last)/1000)
   last=now
   if(tracking&&!document.hidden){
    if(!paused)elapsed+=dt
+   frame?.(camera,dt)
    update(elapsed,camera)
    gilt?.(elapsed,camera)
    const second=Math.floor(elapsed)
    if(stage.dataset.second!==String(second))stage.dataset.second=second
-   again.hidden=!preview&&elapsed<13
+   again.hidden=!preview&&elapsed<duration
   }
   renderer.render(scene,camera)
  })
