@@ -67,8 +67,8 @@ async function run(){
   }
   table.rotation.x=Math.PI/2
   anchor.group.add(table)
-  anchor.onTargetFound=()=>{tracking=true;scan.hidden=true}
-  anchor.onTargetLost=()=>{tracking=false;scan.hidden=false;again.hidden=true}
+  anchor.onTargetFound=()=>{tracking=true;scan.hidden=true;$('home').hidden=true}
+  anchor.onTargetLost=()=>{tracking=false;scan.hidden=false;again.hidden=true;$('home').hidden=false}
   $('note').textContent='Autorise la caméra pour révéler la surprise.'
   await Promise.all([story,ar.start()])
   scan.hidden=tracking
@@ -83,6 +83,7 @@ async function run(){
   }
  }
  intro.hidden=true
+ $('home').hidden=!preview&&tracking
  started=true
  const marker=ar?.postMatrixs?.[0]?.elements
  const portrait=marker&&Math.abs(2*marker[13]/marker[0]-88/63)<.01
@@ -113,6 +114,12 @@ function fail(err){
  console.error(err)
  stop()
  intro.hidden=false
+ scan.hidden=true
+ $('home').hidden=true
+ if(preview){
+  document.querySelector('.skip').href='./'
+  document.querySelector('.skip').textContent='Retour à l’accueil'
+ }
  $('note').textContent=preview?'La 3D est indisponible. Essaie un navigateur avec WebGL.':'Vérifie l’accès à la caméra dans Safari ou Chrome, ou découvre la scène sans caméra.'
  start.disabled=false
  start.textContent='Réessayer'

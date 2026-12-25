@@ -45,5 +45,5 @@ L’URL reste identique. Imprimer [la planche A4](print/Toits/Paris-A4.pdf) à 1
 
 - [Fichier Blender](art/cups.blend) avec formes Ball et Bowl, textures intégrées, studio et caméra. [Rendu de travail](art/study.png).
 - [Textures Soleil](art/soleil.png) et [Lune](art/lune.png) illustrées par le script `art/paint.py` (Pillow et NumPy).
-- [Modèle GLB](public/cups.glb) exporté par `art/kiln.py`. Sur la carte de 63 mm, le duo peut atteindre environ 11,4 cm de large. La taille s’adapte à la distance. Écartez ou rapprochez deux doigts pour la régler à la main. Un double appui réactive le cadrage automatique. La chronologie, les émaux, le chocolat et la vapeur sont animés dans Three.js à partir de `src/story.js`.
+- [Modèle GLB](public/cups.glb) exporté par `art/kiln.py`. Pour une carte de 63 mm, les tasses mesurent environ 7,8 et 8,6 cm de haut quand le cadrage le permet, soit 27 cm de large ensemble avec les anses. Le cadrage automatique réduit cette taille de près. Écartez ou rapprochez deux doigts pour la régler à la main. Un double appui réactive le cadrage automatique. La chronologie, les émaux, le chocolat et la vapeur sont animés dans Three.js à partir de `src/story.js`.
 - MindAR 1.2.5 sous [licence MIT](src/mindar/LICENSE), avec adaptations locales pour Three.js, la lecture vidéo, la gestion des erreurs et le chargement dans le navigateur.
