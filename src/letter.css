@@ -1,0 +1,75 @@
+#keepsake{
+ position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ width:min(calc(100vw - 28px),376px);pointer-events:none;z-index:3;text-align:center;
+ --ink:#fff5da;--honey:#ffda99;color:var(--ink)
+}
+#keepsake button,#keepsake a,#letter{pointer-events:auto;touch-action:manipulation}
+#keepsake .motes{position:absolute;inset:35% 50%;pointer-events:none}
+#keepsake .motes span{
+ position:absolute;display:block;width:4px;height:4px;border-radius:50%;
+ background:#fff0af;box-shadow:0 0 6px 1px #ffae46;opacity:0
+}
+#keepsake button{padding:0;border:0;box-shadow:none;background:none;color:var(--honey)}
+#keepsake #envelope{
+ width:118px;height:80px;position:relative;
+ background:radial-gradient(ellipse,#15123380 10%,#2519464a 42%,transparent 72%)
+}
+#envelope svg{width:112px;height:74px;stroke:none;filter:drop-shadow(0 3px 7px #34132b77)}
+#letter{
+ position:relative;overflow:auto;overscroll-behavior:contain;
+ max-height:calc(100vh - 146px);max-height:calc(100dvh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:12px 19px 9px;border-radius:20px;isolation:isolate;
+ background:linear-gradient(175deg,#0c1036a6,#14193ce6 54%,#201637cc),url('./crepuscule.webp') center 55%/cover;
+ box-shadow:0 6px 26px #0e0a2b47,inset 0 0 0 1px #fff0b66b;
+ scrollbar-width:thin
+}
+#letter::before{
+ content:"";position:absolute;inset:5px;border:1px solid #ffd280c2;border-radius:15px;z-index:-1;pointer-events:none
+}
+#keepsake #foldLetter{
+ position:absolute;right:5px;top:5px;width:44px;font:300 24px/1 system-ui;
+ color:#ffebc4;z-index:1
+}
+.ornament{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffda94;font-size:14px;height:18px}
+.ornament::before,.ornament::after{content:"";width:48px;height:1px;background:linear-gradient(90deg,transparent,#ffd78a)}
+.ornament::after{transform:rotate(180deg)}
+#letter h2{margin:2px 0 9px;font:normal clamp(25px,7.6vw,32px)/1.1 Georgia,serif;letter-spacing:-.03em}
+#letter p{max-width:none;margin:6px auto 10px;font-size:clamp(13px,3.55vw,14px);line-height:1.45;color:#fffbf2}
+#letter .question{font:italic clamp(16px,4.55vw,19px)/1.22 Georgia,serif;color:#ffdfa9;margin-bottom:6px}
+.when{font:normal 18px/1.3 Georgia,serif;color:var(--honey)}
+.when b{padding:0 4px;font-weight:400}
+.hours{font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.045em}
+#venue{font:normal 14px/1.45 system-ui;color:#ffdfa9;margin-top:8px}
+#keepsake .linkButton{font-size:14px;font-weight:500;min-height:44px}
+#showDetails span{font-size:19px}
+#calendar{display:flex;width:fit-content;margin:12px auto 0;padding:9px 18px;border-radius:28px;background:#ffdea4;color:#171634;font-size:14px;font-weight:600}
+#keepsake #backLetter{display:flex;margin:auto;font-size:13px;color:var(--ink)}
+body.letter-open #xrExit,body.letter-open #home{visibility:hidden}
+@media(orientation:landscape) and (min-width:640px){
+ #keepsake:has(#letter:not([hidden])){left:max(16px,env(safe-area-inset-left));transform:none;width:min(42vw,376px)}
+ #letter{max-height:calc(100dvh - 112px)}
+}
+@media(max-height:500px){
+ #letter{max-height:calc(100dvh - 40px)}
+ body.letter-open #controls,body.letter-open #xrBar{visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+ #envelope{animation:deliver .9s cubic-bezier(.15,.83,.3,1.18) both}
+ #envelope svg{animation:drift 4.5s ease-in-out infinite}
+ #envelope .sparkles{animation:twinkle 2.4s ease-in-out infinite}
+ #keepsake .motes span{animation:scatter 1.45s ease-out both}
+ #keepsake .motes span:nth-child(1){--x:-73px;--y:20px}
+ #keepsake .motes span:nth-child(2){--x:61px;--y:-18px;animation-delay:.15s}
+ #keepsake .motes span:nth-child(3){--x:-46px;--y:69px;animation-delay:.2s}
+ #keepsake .motes span:nth-child(4){--x:80px;--y:42px}
+ #keepsake .motes span:nth-child(5){--x:-79px;--y:-12px;animation-delay:.28s}
+ #keepsake .motes span:nth-child(6){--x:35px;--y:65px;animation-delay:.32s}
+ @keyframes scatter{0%{opacity:0}32%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+ #letter{transform-origin:50% 12%;animation:unfold .55s cubic-bezier(.2,.8,.25,1) both}
+ #dedication,#practical{animation:read-in .42s ease-out both}
+ @keyframes deliver{from{transform:translateY(-28px) scale(.66) rotate(-8deg);opacity:0}}
+ @keyframes unfold{from{transform:perspective(650px) rotateX(-36deg) scale(.65);opacity:0}}
+ @keyframes read-in{from{opacity:0;transform:translateY(6px)}}
+ @keyframes drift{50%{transform:translateY(3px) rotate(-2deg)}}
+ @keyframes twinkle{50%{opacity:.42}}
+}

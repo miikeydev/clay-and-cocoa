@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {makePlacement} from './table-placement.js'
-import {makeStory,duration} from './story.js'
+import {duration} from './timing.js'
 import {naturalScale} from './framing.js'
 
 const el=id=>document.getElementById(id)
@@ -21,7 +21,7 @@ function guide(){
  return target
 }
 
-export async function offerTable(){
+export async function offerTable(letter,makeStory){
  const button=el('tableMode'),start=el('start'),note=el('note'),overlay=el('xrOverlay')
  const direct=new URLSearchParams(location.search).get('table')==='1'
  let available=false
@@ -33,19 +33,21 @@ export async function offerTable(){
  }
  button.hidden=false
  start.lastChild.nodeValue='Suivre la carte'
- if(direct)note.textContent='Choisis « Fixer sur la table », puis aligne le cadre doré sur ta carte.'
+ note.textContent='Pose la carte à plat. Aligne le cadre doré sur la carte, puis touche « Poser ici ».'
  button.onclick=async()=>{
   start.disabled=button.disabled=true
+  letter.mount(overlay)
   let session
   try{
    session=await navigator.xr.requestSession('immersive-ar',{
     requiredFeatures:['hit-test','dom-overlay'],optionalFeatures:['anchors'],domOverlay:{root:overlay}
    })
-   await beginTable(session,overlay)
+   await beginTable(session,overlay,letter,makeStory)
   }catch(error){
    console.warn('AR table',error)
    if(session)await session.end().catch(()=>{})
    overlay.hidden=true
+   letter.mount(document.body)
    el('intro').hidden=false
    start.disabled=button.disabled=false
    note.textContent='Le mode table n’a pas démarré. Tu peux réessayer ou choisir « Suivre la carte ».'
@@ -53,7 +55,7 @@ export async function offerTable(){
  }
 }
 
-async function beginTable(session,overlay){
+async function beginTable(session,overlay,letter,makeStory){
  const help=el('xrHelp'),place=el('xrPlace'),move=el('xrMove'),replay=el('xrReplay')
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true})
  renderer.xr.enabled=true
@@ -74,6 +76,7 @@ async function beginTable(session,overlay){
  }
  function reposition(){
   release()
+  letter.reset()
   placement.reset()
   pending=false
   move.hidden=replay.hidden=true
@@ -92,6 +95,8 @@ async function beginTable(session,overlay){
   release()
   try{source?.cancel()}catch{/* Already ended. */}
   overlay.hidden=true
+  letter.reset()
+  letter.mount(document.body)
   renderer.dispose()
   if(ready)location.reload()
   else el('start').disabled=el('tableMode').disabled=false
@@ -108,7 +113,7 @@ async function beginTable(session,overlay){
  reposition()
  space.addEventListener('reset',reposition)
  move.onclick=reposition
- replay.onclick=()=>{elapsed=0;replay.hidden=true}
+ replay.onclick=()=>{letter.reset();elapsed=0;replay.hidden=true}
  place.onclick=()=>{
   if(!placement.place())return
   base.matrix.copy(placement.matrix)
@@ -169,6 +174,7 @@ async function beginTable(session,overlay){
     viewer.matrixWorldNeedsUpdate=true
     elapsed+=dt
     update(elapsed,viewer)
+    letter.update(elapsed)
     replay.hidden=elapsed<duration
    }
   }

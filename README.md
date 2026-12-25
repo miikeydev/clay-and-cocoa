@@ -4,13 +4,21 @@
 
 Posez la carte sur une table. La caméra s’active après un appui sur le bouton. Le traitement vidéo est local. Le bouton Rejouer relance les 21,5 secondes de transformation.
 
-**Fixer sur la table** apparaît si le navigateur annonce la prise en charge de la réalité augmentée immersive. Le mode nécessite WebXR, la détection de surface et la superposition des commandes. Balayez doucement la table, alignez le cadre de 63 × 88 mm avec la carte et appuyez sur **Poser ici**. La position reste fixe dans le repère local de la session, avec une ancre native si disponible. Si vous déplacez la carte, utilisez **Replacer**.
+**Fixer sur la table** est le bouton principal sur les téléphones qui annoncent la prise en charge de la réalité augmentée immersive. Le mode nécessite WebXR, la détection de surface et la superposition des commandes. Balayez doucement la table, alignez le cadre de 63 × 88 mm avec la carte et appuyez sur **Poser ici**. La position reste fixe dans le repère local de la session, avec une ancre native si disponible. Si vous déplacez la carte, utilisez **Replacer**.
 
 **Suivre la carte** utilise l’image du recto. Les interruptions très courtes sont compensées. Si la carte disparaît plus d’une demi-seconde, les tasses s’effacent et le récit se met en pause. Il reprend dès que la carte est retrouvée, sans réafficher le guide.
 
 Le QR ouvre la page. Pour le suivi, MindAR utilise l’image du recto. Si le suivi décroche, un second détecteur compare les contours et les couleurs de la carte. Il fonctionne mieux sur un support uni clair, avec les quatre coins visibles. Pour désactiver ce détecteur, ajouter `?outline=0`.
 
 Le bouton **Vue 3D** apparaît à la fin ou pendant la recherche de la carte. Il conserve le temps de l’animation et permet de faire tourner la vue avec le doigt. La caméra reste active pendant cette consultation pour pouvoir reprendre la réalité augmentée. [Examiner directement les tasses de profil sans activer la caméra](https://miikeydev.github.io/clay-and-cocoa/?preview=1&profile=1).
+
+## Invitation
+
+L’enveloppe apparaît 2,5 secondes après le cœur, à 24 secondes. Touchez-la pour lire le mot. **Notre rendez-vous** ouvre les détails et permet de télécharger le fichier calendrier. Fermez la lettre avec la croix pour retrouver la scène. [Afficher directement l’enveloppe](https://miikeydev.github.io/clay-and-cocoa/?preview=1&t=24).
+
+La version publique indique la ville, le jour et les horaires. La commande locale `node tools/private-link.mjs` lit le champ LOCATION de `private/Atelier.ics` et crée `private/Lien-prive.txt`. Ce lien ouvre la fiche avec l’adresse et l’ajoute au calendrier. Le lien contient lui-même l’adresse et toute personne qui le reçoit peut la lire. Garder les fichiers locaux dans le dossier ignoré `private/`.
+
+Pour contrôler le calendrier et les interactions sans rendu, utiliser `npm run check:invitation`.
 
 ## Lancer
 

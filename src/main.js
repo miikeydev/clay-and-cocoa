@@ -7,6 +7,8 @@ import {makeVertical} from './vertical.js'
 import {makeCardRelay} from './card-relay.js'
 import {makeContinuity} from './continuity.js'
 import {offerTable} from './xr-table.js'
+import {makeLetter} from './letter.js'
+import './letter.css'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const orbitButton=$('orbit')
@@ -21,6 +23,7 @@ const root=new T.Group(),table=new T.Group(),stable=new T.Group()
 const tracker=makeTracking()
 const continuity=makeContinuity()
 const vertical=makeVertical()
+const letter=makeLetter()
 let lastMind=-Infinity,lastRelay=-Infinity
 let orbit=false,arScale=1
 const gallery=new T.Scene(),galleryCamera=new T.PerspectiveCamera(42,1,.01,20)
@@ -134,6 +137,7 @@ async function run(){
  if(import.meta.env.DEV&&preview&&paused){
   window.frameAt=t=>{
    elapsed=t
+   letter.update(t)
    update(t,camera)
    renderer.render(scene,camera)
    return renderer.domElement
@@ -177,6 +181,7 @@ async function run(){
   }
   if(tracking&&!document.hidden){
    if(!paused&&wasTracking)elapsed+=dt
+   letter.update(elapsed)
    if(!orbit)frame?.(camera,wasTracking?dt:0)
    update(elapsed,orbit?galleryCamera:camera)
    if(!orbit)gilt?.(elapsed,camera,continuity.light)
@@ -210,12 +215,12 @@ function fail(err){
  start.textContent='Réessayer'
  start.onclick=()=>location.reload()
 }
-again.onclick=()=>{elapsed=0;paused=false}
+again.onclick=()=>{letter.reset();elapsed=0;paused=false}
 window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&started)location.reload()})
 if(preview)run().catch(fail)
 else{
- offerTable()
+ offerTable(letter,makeStory)
  if(typeof window.DeviceOrientationEvent?.requestPermission==='function'&&params.get('tilt')!=='0'){
   document.querySelector('main small').textContent='L’accès au mouvement est facultatif. Il aide à garder la scène à plat.'
  }
