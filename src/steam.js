@@ -1,0 +1,120 @@
+import * as T from 'three'
+import {sin,cos,mix,smooth,ease,radial} from './helpers.js'
+
+const V=T.Vector3
+const count=112
+// A strip with a soft edge and a twisting core. The two sides use the
+// same endpoints at the point and notch, even while the steam sways.
+function plume(root,side){
+ const geo=new T.BufferGeometry(),indices=[],uv=[]
+ const pos=new T.BufferAttribute(new Float32Array((count+1)*6),3)
+ geo.setAttribute('position',pos)
+ for(let j=0;j<=count;j++){
+  const n=2*j
+  uv.push(-1,j/count,1,j/count)
+  if(j<count)indices.push(n,n+1,n+2,n+1,n+3,n+2)
+ }
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setIndex(indices)
+ const uniforms={time:{value:0},progress:{value:0},side:{value:side}}
+ const mat=new T.ShaderMaterial({
+  uniforms,transparent:true,side:T.DoubleSide,depthWrite:false,forceSinglePass:true,
+  vertexShader:`
+    varying vec2 coord;
+    void main(){
+      coord=uv;
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    }`,
+  fragmentShader:`
+    varying vec2 coord;
+    uniform float time,progress,side;
+    void main(){
+      float t=coord.y;
+      float v=coord.x;
+      float wave=t*20.-time*2.35+side;
+      float heart=smoothstep(.35,.52,t);
+      float tip=1.-smoothstep(progress-.052,progress,t);
+      float strength=smoothstep(0.,.07,t)*tip;
+      float drift=sin(wave)*.28*(1.-heart);
+      float core=exp(-pow(abs(v-drift)*5.5,2.));
+      float ribbon=exp(-pow(abs(v+sin(wave*1.35)*.39)*10.,2.));
+      float halo=exp(-v*v*4.);
+      float spark=exp(-pow(abs(progress-.04-t)*39.,2.));
+      float mist=exp(-pow(abs(v-.42*sin(wave*1.52+side))*3.,2.));
+      float alpha=(.24*halo+core*(.36+.38*heart+.14*cos(wave))+ribbon*.31+.26*halo*spark+.23*mist*(1.-heart));
+      vec3 color=mix(vec3(1.,.51,.19),vec3(1.,.94,.76),core+.12*ribbon);
+      gl_FragColor=vec4(color,alpha*strength);
+      #include <colorspace_fragment>
+    }`
+ })
+ const mesh=new T.Mesh(geo,mat)
+ mesh.frustumCulled=false;mesh.renderOrder=5
+ root.add(mesh)
+ const points=Array.from({length:count+1},()=>new V())
+ const tangent=new V(),offset=new V()
+ const stem=new T.CubicBezierCurve3(new V(),new V(),new V(),new V())
+ const arc=new T.CubicBezierCurve3(new V(),new V(),new V(),new V())
+ const crown=new T.CubicBezierCurve3(new V(),new V(),new V(),new V())
+ return (time,view,right,up,point)=>{
+  const progress=smooth(time,9.12+(side+1)*.12,12.95)*1.06
+  if(!(mesh.visible=progress>0))return
+  uniforms.time.value=time
+  uniforms.progress.value=progress
+  const breath=1+.026*sin(time*2.7)
+  const base=(side===1?.193:.173)
+  stem.v0.set(side*.14,base,0)
+  stem.v1.copy(stem.v0).addScaledVector(up,.103).addScaledVector(right,side*(.004+.028*sin(time*2+side)))
+  stem.v2.copy(point).addScaledVector(up,-.024).addScaledVector(right,side*(.064+.014*cos(time*1.6)))
+  stem.v3.copy(point)
+  const put=(v,x,y)=>v.copy(point).addScaledVector(up,breath*y).addScaledVector(right,side*x*breath)
+  arc.v0.copy(point)
+  put(arc.v1,.026,.037);put(arc.v2,.103,.071);put(arc.v3,.103,.126)
+  crown.v0.copy(arc.v3)
+  put(crown.v1,.103,.191);put(crown.v2,.031,.195);put(crown.v3,0,.146)
+  for(let j=0;j<=count;j++){
+   const p=points[j]
+   if(j<44)stem.getPoint(j/44,p)
+   else if(j<80)arc.getPoint((j-44)/36,p)
+   else crown.getPoint((j-80)/32,p)
+  }
+  for(let j=0;j<=count;j++){
+   tangent.subVectors(points[Math.min(j+1,count)],points[Math.max(0,j-1)])
+   const taper=1-.78*smooth(j,107,112)-.65*(1-smooth(Math.abs(j-44),0,3))
+   const width=mix(.033,.017,smooth(j,25,48))*(.87+.13*sin(j*.17-time*2))*taper
+   offset.crossVectors(view,tangent).normalize().multiplyScalar(width)
+   const {x,y,z}=points[j]
+   pos.setXYZ(2*j,x+offset.x,y+offset.y,z+offset.z)
+   pos.setXYZ(2*j+1,x-offset.x,y-offset.y,z-offset.z)
+  }
+  pos.needsUpdate=true
+ }
+}
+export function makeSteam(root){
+ const flows=[plume(root,-1),plume(root,1)]
+ const view=new V(),right=new V(),up=new V(),point=new V()
+ const haze=new T.Sprite(new T.SpriteMaterial({
+  map:radial([[0,'#ffb366c0'],[.47,'#ffa54e5c'],[1,'#ff8b3800']]),
+  depthWrite:false,transparent:true,blending:T.AdditiveBlending
+ }))
+ root.add(haze)
+ haze.scale.setScalar(.41)
+ return (time,camera)=>{
+  if(!(haze.visible=time>9)){
+   if(time<9)flows.forEach(f=>f(0))
+   return
+  }
+  root.updateWorldMatrix(true,false)
+  camera.getWorldPosition(view)
+  root.worldToLocal(view)
+  view.y-=.24
+  view.normalize()
+  right.set(1,0,0).addScaledVector(view,-view.x).normalize()
+  up.crossVectors(view,right).normalize()
+  // Keep the heart above the cups on a flat card, even when viewed from overhead.
+  point.set(0,.202,0).addScaledVector(up,.115+.006*sin(time*1.9))
+  point.addScaledVector(right,.006*sin(time*1.25))
+  flows.forEach(f=>f(time,view,right,up,point))
+  haze.position.copy(point).addScaledVector(up,.09)
+  haze.material.opacity=ease(time,10.4,12.9)*(.45+.12*cos(time*2))
+ }
+}

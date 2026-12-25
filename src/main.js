@@ -4,21 +4,25 @@ const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const params=new URLSearchParams(location.search)
 const preview=params.get('preview')==='1'
+let paused=preview&&params.has('t'),azimuth=0,elevation=.46
+function elapsedFromURL(){return Math.max(0,Number(params.get('t'))||0)}
 let ar,renderer,camera,scene,anchor,elapsed=0,update,tracking=false,started=false
 const root=new T.Group()
 function resize(){
  const w=stage.clientWidth,h=stage.clientHeight
  renderer.setSize(w,h)
  camera.aspect=w/h
- const d=Math.max(1.13,1.18/camera.aspect)
- camera.position.set(0,.18+d*.49,d*.87)
+ const d=Math.max(1.21,1.28/camera.aspect)
+ const radius=d*Math.cos(elevation)
+ camera.position.set(radius*Math.sin(azimuth),.18+d*Math.sin(elevation),radius*Math.cos(azimuth))
  camera.lookAt(0,.18,0)
  camera.updateProjectionMatrix()
 }
 async function run(){
  start.disabled=true
  $('note').textContent='Préparation de la scène…'
- const story=makeStory(root)
+ const story=makeStory(root,preview)
+ story.catch(()=>{}) // Both branches await it, including while the camera prompt is open.
  if(preview){
   document.body.classList.add('preview')
   scene=new T.Scene()
@@ -29,6 +33,19 @@ async function run(){
   scene.add(root)
   resize()
   window.addEventListener('resize',resize)
+  let drag
+  stage.onpointerdown=e=>{
+   drag=[e.clientX,e.clientY,azimuth,elevation]
+   stage.setPointerCapture(e.pointerId)
+  }
+  stage.onpointermove=e=>{
+   if(!drag)return
+   azimuth=T.MathUtils.clamp(drag[2]-(e.clientX-drag[0])*.005,-.95,.95)
+   elevation=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.005,.12,1.55)
+   resize()
+  }
+  stage.onlostpointercapture=()=>{drag=null}
+  if(paused)elapsed=elapsedFromURL()
   tracking=true
  }else{
   const {MindARThree}=await import('./mindar/mindar-image-three.prod.js')
@@ -42,7 +59,7 @@ async function run(){
   anchor.onTargetFound=()=>{tracking=true;scan.hidden=true}
   anchor.onTargetLost=()=>{tracking=false;scan.hidden=false;again.hidden=true}
   $('note').textContent='Autorise la caméra pour révéler la surprise.'
-  await Promise.race([ar.start(),new Promise((_,reject)=>setTimeout(()=>reject(Error('timeout')),35000))])
+  await Promise.all([story,ar.start()])
   scan.hidden=tracking
  }
  update=await story
@@ -53,8 +70,10 @@ async function run(){
   const now=performance.now(),dt=Math.min(.09,(now-last)/1000)
   last=now
   if(tracking&&!document.hidden){
-   elapsed+=dt
+   if(!paused)elapsed+=dt
    update(elapsed,camera)
+   const second=Math.floor(elapsed)
+   if(stage.dataset.second!==String(second))stage.dataset.second=second
    again.hidden=!preview&&elapsed<13
   }
   renderer.render(scene,camera)
@@ -74,7 +93,7 @@ function fail(err){
  start.textContent='Réessayer'
  start.onclick=()=>location.reload()
 }
-again.onclick=()=>{elapsed=0}
+again.onclick=()=>{elapsed=0;paused=false}
 window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&started)location.reload()})
 if(preview)run().catch(fail)
