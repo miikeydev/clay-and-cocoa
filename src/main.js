@@ -2,6 +2,7 @@ import * as T from 'three'
 import {makeStory,duration} from './story.js'
 import {makeFraming} from './framing.js'
 import {makeGilt} from './gilt.js'
+import {makeTablePose} from './table-pose.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const params=new URLSearchParams(location.search)
@@ -60,6 +61,10 @@ async function run(){
   ;({renderer,camera,scene}=ar)
   renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
   anchor=ar.addAnchor(0)
+  const correctPose=makeTablePose()
+  anchor.onTargetUpdate=()=>{
+   if(anchor.group.visible)correctPose(anchor.group.matrix)
+  }
   table.rotation.x=Math.PI/2
   anchor.group.add(table)
   anchor.onTargetFound=()=>{tracking=true;scan.hidden=true}
