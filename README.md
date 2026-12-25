@@ -4,6 +4,10 @@
 
 Posez la carte sur une table et cadrez-la entièrement, légèrement de biais pour voir les émaux. La caméra s’active après un appui sur le bouton. Le traitement vidéo est local. La scène se met en pause en cas de perte du suivi et reprend au même instant. Le bouton Rejouer relance les 21,5 secondes de transformation.
 
+Le QR ouvre la page. Pour le suivi, MindAR utilise l’image du recto. Si le suivi décroche, un second détecteur compare les contours et les couleurs de la carte. Il fonctionne mieux sur un support uni clair, avec les quatre coins visibles. Pour désactiver ce détecteur, ajouter `?outline=0`.
+
+Le bouton **Vue 3D** apparaît à la fin ou pendant la recherche de la carte. Il conserve le temps de l’animation et permet de faire tourner la vue avec le doigt. La caméra reste active pendant cette consultation pour pouvoir reprendre la réalité augmentée. [Examiner directement les tasses de profil sans activer la caméra](https://miikeydev.github.io/clay-and-cocoa/?preview=1&profile=1).
+
 ## Lancer
 
 Avec Node.js 22.12+ et Chrome installé, exécuter à la racine du dépôt
@@ -23,18 +27,19 @@ Ouvrir l’URL locale de Vite et ajouter `?preview=1` pour voir la scène sans c
 
 ```sh
 npm run target -- "chemin/target.png"
+node tools/card-signature.mjs
 npm run build
 npm test
 ```
 
-Si le PNG et le fichier MindAR sont déjà prêts, remplacer les deux fichiers dans `public/` puis lancer uniquement le build et les tests. Le test Chrome décode le QR et simule la caméra. Vérifier aussi la carte imprimée sur téléphone.
+Si le PNG et le fichier MindAR sont déjà prêts, remplacer les deux fichiers dans `public/` puis régénérer la signature avec `node tools/card-signature.mjs` avant le build et les tests. Le test Chrome décode le QR et simule la caméra. Vérifier aussi la carte imprimée sur téléphone.
 
 ## Publier
 
 GitHub Pages sert le dossier `docs/` de la branche `main`. Après avoir vérifié le résultat et les fichiers à publier, exécuter
 
 ```sh
-git add public/target.png public/targets.mind docs
+git add public/target.png public/targets.mind src/card-signature.json docs
 git commit -m "Update tracking card"
 git push origin main
 ```

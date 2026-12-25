@@ -29,7 +29,7 @@ export function fitPair(matrix,projection){
  }
  return Math.max(.45,scale)
 }
-export function makeFraming(anchor,scene,stage){
+export function makeFraming(anchor,scene,stage,enabled=()=>true){
  const matrix=new T.Matrix4(),finger=new Map()
  let scale=0,zoom=1,requested=0,goal=0
  let tap,lastTap=-Infinity
@@ -38,7 +38,7 @@ export function makeFraming(anchor,scene,stage){
   return Math.hypot(a.x-b.x,a.y-b.y)
  }
  stage.addEventListener('pointerdown',e=>{
-  if(finger.size===2)return
+  if(!enabled()||finger.size===2)return
   stage.setPointerCapture(e.pointerId)
   finger.set(e.pointerId,e)
   tap=finger.size===1&&e.pointerType==='touch'?e:null
@@ -53,7 +53,7 @@ export function makeFraming(anchor,scene,stage){
   finger.set(e.pointerId,e)
   if(finger.size===2)zoom=T.MathUtils.clamp(requested*span(),.65,12)
  })
- const refit=()=>{requested=0;goal=0}
+ const refit=()=>{if(enabled()){requested=0;goal=0}}
  stage.addEventListener('pointerup',e=>{
   if(tap&&e.pointerId===tap.pointerId&&e.timeStamp-tap.timeStamp<280){
    if(e.timeStamp-lastTap<340)refit()
