@@ -2,7 +2,7 @@ import * as T from 'three'
 import {makeStory,duration} from './story.js'
 import {makeFraming} from './framing.js'
 import {makeGilt} from './gilt.js'
-import {makeTablePose} from './table-pose.js'
+import {makeTracking} from './tracking.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const params=new URLSearchParams(location.search)
@@ -10,7 +10,8 @@ const preview=params.get('preview')==='1'
 let paused=preview&&params.has('t'),azimuth=0,elevation=.46
 function elapsedFromURL(){return Math.max(0,Number(params.get('t'))||0)}
 let ar,renderer,camera,scene,anchor,elapsed=0,update,tracking=false,started=false
-const root=new T.Group(),table=new T.Group()
+const root=new T.Group(),table=new T.Group(),stable=new T.Group()
+const tracker=makeTracking()
 table.add(root)
 function placeCamera(){
  const w=stage.clientWidth,h=stage.clientHeight
@@ -57,18 +58,26 @@ async function run(){
  }else{
   const {MindARThree}=await import('./mindar/mindar-image-three.prod.js')
   ar=new MindARThree({container:stage,imageTargetSrc:'./targets.mind?v=toits',maxTrack:1,
-   uiLoading:'no',uiScanning:'no',uiError:'no',warmupTolerance:3,missTolerance:8,filterMinCF:.001,filterBeta:12})
+   uiLoading:'no',uiScanning:'no',uiError:'no',warmupTolerance:0,missTolerance:0,filterMinCF:1,filterBeta:0})
   ;({renderer,camera,scene}=ar)
   renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
   anchor=ar.addAnchor(0)
-  const correctPose=makeTablePose()
   anchor.onTargetUpdate=()=>{
-   if(anchor.group.visible)correctPose(anchor.group.matrix)
+   if(!document.hidden)tracker.observe(anchor.group.visible?anchor.group.matrix:null,performance.now())
   }
+  stable.matrixAutoUpdate=false
+  stable.visible=false
+  scene.add(stable)
   table.rotation.x=Math.PI/2
-  anchor.group.add(table)
-  anchor.onTargetFound=()=>{tracking=true;scan.hidden=true;$('home').hidden=true}
-  anchor.onTargetLost=()=>{tracking=false;scan.hidden=false;again.hidden=true;$('home').hidden=false}
+  stable.add(table)
+  document.addEventListener('visibilitychange',()=>{
+   tracker.reset()
+   tracking=false
+   stable.visible=false
+   scan.hidden=false
+   $('home').hidden=false
+   again.hidden=true
+  })
   $('note').textContent='Autorise la caméra pour révéler la surprise.'
   await Promise.all([story,ar.start()])
   scan.hidden=tracking
@@ -93,9 +102,23 @@ async function run(){
  renderer.setAnimationLoop(()=>{
   const now=performance.now(),dt=Math.min(.09,(now-last)/1000)
   last=now
+  const wasTracking=tracking
+  if(!preview){
+   tracking=tracker.visible(now)
+   stable.visible=tracking
+   if(tracking){
+    stable.matrix.copy(tracker.matrix)
+    stable.matrixWorldNeedsUpdate=true
+   }
+   if(tracking!==wasTracking){
+    scan.hidden=tracking
+    $('home').hidden=tracking
+    again.hidden=true
+   }
+  }
   if(tracking&&!document.hidden){
-   if(!paused)elapsed+=dt
-   frame?.(camera,dt)
+   if(!paused&&wasTracking)elapsed+=dt
+   frame?.(camera,wasTracking?dt:0)
    update(elapsed,camera)
    gilt?.(elapsed,camera)
    const second=Math.floor(elapsed)

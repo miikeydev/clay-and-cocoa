@@ -38,18 +38,19 @@ export function finish(map=null){
    }
    void main(){
     vec2 uv=vec2(localPos.x-localPos.z*.62,localPos.y+localPos.z*.33);
-    vec3 wide=texture2D(brush,uv*vec2(4.2,2.4)).rgb-.5;
+    uv.y+=uv.x*.18;
+    vec3 wide=texture2D(brush,uv*vec2(3.3,2.1)).rgb-.5;
     vec3 small=texture2D(brush,uv*vec2(12.,7.)+.22*uv.yx).rgb-.5;
-    vec3 paint=wide*.7+small*.3;
+    vec3 paint=wide*.82+small*.18;
     vec3 n=normalize(normalEye)*(gl_FrontFacing?1.:-1.);
-    vec3 normalPaint=normalize(n+paint*.21);
+    vec3 normalPaint=normalize(n+paint*.34);
     vec3 view=normalize(eyeDir);
     float light=dot(normalPaint,vec3(-.72,.52,.45));
     float edge=dot(normalPaint,view);
     float bump=paint.r*.016+small.b*.006;
     float gap=fired*.36-.072-localPos.y+bump+.008*sin(41.*localPos.x+27.*localPos.z);
     float firedMask=smoothstep(-.008,.008,gap);
-    vec3 base=texture2D(glaze,wrap).rgb;
+    vec3 base=texture2D(glaze,wrap+vec2(.002,.003)*paint.rg).rgb;
     vec3 body=mix(vec3(.69,.175,.1),base,firedMask);
     // Violet reflected light, rose midtones and an amber backlight.
     vec3 shadow=body*vec3(.29,.18,.40)+vec3(.041,.014,.080);
@@ -57,9 +58,10 @@ export function finish(map=null){
     vec3 color=mix(shadow,halfTone,stepPaint(-.08,light));
     color=mix(color,body*vec3(1.,.92,.98),stepPaint(.35,light));
     color=mix(color,body*vec3(1.19,1.08,1.12)+vec3(.029,.013,.017),stepPaint(.72,light));
-    color*=1.+.17*paint.g+.08*small.b;
+    color*=1.+.32*paint.g+.08*small.b;
+    color+=paint.r*vec3(.044,.018,-.028);
     float gold=stepPaint(.785,dot(normalPaint,vec3(.95,.25,-.14)));
-    color=mix(color,vec3(1.,.55,.18),gold*.88);
+    color=mix(color,vec3(1.,.55,.18),gold*.61);
     float bounce=(1.-stepPaint(.27,edge))*stepPaint(-.59,normalPaint.y);
     color=mix(color,vec3(.48,.53,1.),bounce*(1.-gold)*.47);
     vec3 halfDir=normalize(view+vec3(-.92,.24,-.22));

@@ -61,7 +61,8 @@ export function makeStage(root,preview){
   const appear=ease(time,0,1.28)
   const flare=Math.exp(-((time-6.75)**2)/.67)
   const light=appear*(1-.69*smooth(time,1,3))+.37*flare
-  glow.material.opacity=light*(preview?.48:.82)*(1-smooth(time,7,9))
+  if(!preview)glow.scale.setScalar(.24+.27*smooth(time,.42,3.6))
+  glow.material.opacity=light*(preview?.48:.56)*(1-smooth(time,7,9))
   shadows.forEach((plane,i)=>{
    plane.position.x=(i?1:-1)*sep+.007
    plane.position.z=.006

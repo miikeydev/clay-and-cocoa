@@ -17,7 +17,7 @@ for(const aspect of [.52,.75,1,1.8]){
    function check(v){
     assert.ok(v.z<0)
     v.applyMatrix4(projection)
-    assert.ok(Math.abs(v.x)<=.941&&Math.abs(v.y)<=.911)
+    assert.ok(Math.abs(v.x)<=.961&&Math.abs(v.y)<=.921)
     checked++
    }
    const up=Math.abs(matrix.elements[1])

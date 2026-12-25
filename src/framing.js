@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // One unit in the anchor is the width of the image. Keep the printed foil
 // at unit scale while allowing the pottery to overhang the card.
-export const naturalScale=6.6
+export const naturalScale=7.35
 
 // Bound each silhouette against the four screen edges, including the
 // perspective enlargement of the near rim. Work in units of card width.
@@ -11,7 +11,7 @@ export function fitPair(matrix,projection){
  const depth=-m[14]/unit
  let scale=naturalScale
  for(let axis=0;axis<2;axis++){
-  const focal=p[axis*5],margin=axis?.91:.94
+  const focal=p[axis*5],margin=axis?.92:.96
   const drift=axis?.26:.15
   const center=T.MathUtils.clamp(focal*m[12+axis]/(unit*depth),-drift,drift)
   for(let sign=-1;sign<=1;sign+=2){
@@ -31,7 +31,7 @@ export function fitPair(matrix,projection){
 }
 export function makeFraming(anchor,scene,stage){
  const matrix=new T.Matrix4(),finger=new Map()
- let scale=0,zoom=1,requested=0
+ let scale=0,zoom=1,requested=0,goal=0,headroom=0
  const span=()=>{
   const [a,b]=finger.values()
   return Math.hypot(a.x-b.x,a.y-b.y)
@@ -62,10 +62,18 @@ export function makeFraming(anchor,scene,stage){
  }
  return (camera,dt)=>{
   const desired=requested?zoom:fit(camera)
-  if(!scale||!dt)scale=desired
-  else if(requested||Math.abs(scale-desired)>.04*scale){
-   scale=T.MathUtils.damp(scale,desired,requested?19:desired<scale?12:5,dt)
-  }
+  if(!scale||!dt){
+   scale=goal=desired
+   headroom=0
+  }else if(requested)goal=zoom
+  else if(desired<goal*.96){
+   goal=desired
+   headroom=0
+  }else if(desired>goal*1.10){
+   headroom+=dt
+   if(headroom>.36)goal=desired
+  }else headroom=0
+  scale=T.MathUtils.damp(scale,goal,requested?19:goal<scale?14:3.5,dt)
   scene.scale.setScalar(scale)
   return scale
  }

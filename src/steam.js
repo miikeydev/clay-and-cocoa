@@ -63,14 +63,14 @@ function plume(root,side){
   if(!(mesh.visible=progress>0))return
   uniforms.time.value=seconds*.78
   uniforms.progress.value=progress
-  const breath=1+.028*sin(seconds*2.1)+.09*sin(Math.PI*smooth(time,12.58,13.43))
+  const breath=1+.014*sin(seconds*1.56)+.055*sin(Math.PI*smooth(time,12.58,13.43))
   const base=(side===1?.193:.173)
   const lateral=side*right.x
   const bend=side*(1-Math.abs(right.x))
   stem.v0.set(side*.14,base,0)
   stem.v1.copy(stem.v0)
   stem.v1.y+=.078
-  stem.v1.addScaledVector(up,.052).addScaledVector(right,.06*bend+.03*sin(seconds*1.5+side))
+  stem.v1.addScaledVector(up,.052).addScaledVector(right,.06*bend+.019*sin(seconds*1.22+side))
   stem.v2.copy(point).addScaledVector(up,-.027).addScaledVector(right,lateral*(.073+.018*cos(seconds*1.32))+.059*bend)
   stem.v3.copy(point)
   const put=(v,x,y)=>v.copy(point).addScaledVector(up,breath*y).addScaledVector(right,side*x*breath)
@@ -122,8 +122,8 @@ export function makeSteam(root){
   up.setFromMatrixColumn(cameraInScene,1).normalize()
   view.setFromMatrixColumn(cameraInScene,2).normalize()
   const clearance=.122+.13*Math.abs(up.x)
-  point.set(0,.202,0).addScaledVector(up,clearance+.006*sin(seconds*1.45))
-  point.addScaledVector(right,.006*sin(seconds*.97))
+  point.set(0,.202,0).addScaledVector(up,clearance+.002*sin(seconds*1.25))
+  point.addScaledVector(right,.002*sin(seconds*.97))
   flows.forEach(f=>f(time,view,right,up,point,seconds))
   haze.position.copy(point).addScaledVector(up,.09)
   haze.material.opacity=ease(time,10.4,12.9)*(.45+.12*cos(seconds*1.5))+.36*Math.exp(-((time-12.72)**2)/.048)

@@ -6,12 +6,24 @@ const beats=[
  [18.8,11],[21.5,12.95],[23,14]
 ]
 export const duration=21.5
+// Match the speed on either side of each cue so the turn of the pot,
+// handles and rising liquid don't change speed abruptly at a beat.
+const slopes=beats.map(([s,t],i)=>{
+ if(i===beats.length-1)return 1
+ const [nextS,nextT]=beats[i+1]
+ const next=(nextT-t)/(nextS-s)
+ if(!i)return next
+ const [lastS,lastT]=beats[i-1]
+ const previous=(t-lastT)/(s-lastS)
+ return 2*previous*next/(previous+next)
+})
 export function storyTime(seconds){
  for(let k=1;k<beats.length;k++){
   const [end,b]=beats[k]
   if(seconds>end)continue
   const [start,a]=beats[k-1]
-  return a+(b-a)*Math.max(0,(seconds-start)/(end-start))
+  const span=end-start,u=Math.max(0,(seconds-start)/span)
+  return a+(b-a)*u*u*(3-2*u)+span*u*(1-u)*((1-u)*slopes[k-1]-u*slopes[k])
  }
  return 14+seconds-23
 }

@@ -44,6 +44,7 @@ L’URL reste identique. Imprimer [la planche A4](print/Toits/Paris-A4.pdf) à 1
 ## Création
 
 - [Fichier Blender](art/cups.blend) avec formes Ball et Bowl, textures intégrées, studio et caméra. [Rendu de travail](art/study.png).
-- [Textures Soleil](art/soleil.png) et [Lune](art/lune.png) illustrées par le script `art/paint.py` (Pillow et NumPy).
-- [Modèle GLB](public/cups.glb) exporté par `art/kiln.py`. Pour une carte de 63 mm, les tasses mesurent environ 7,8 et 8,6 cm de haut quand le cadrage le permet, soit 27 cm de large ensemble avec les anses. Le cadrage automatique réduit cette taille de près. Écartez ou rapprochez deux doigts pour la régler à la main. Un double appui réactive le cadrage automatique. La chronologie, les émaux, le chocolat et la vapeur sont animés dans Three.js à partir de `src/story.js`.
+- Les émaux de l’étude [Soleil](art/soleil.png) et [Lune](art/lune.png) sont intégrés dans Blender. La version web dessine les deux monogrammes sur les UV dans [glaze.js](src/glaze.js). Les boissons, les anses et la vapeur sont animées dans Three.js à partir de [story.js](src/story.js).
+- [Modèle GLB](public/cups.glb) exporté par `art/kiln.py`. Après tout nouvel export, lancer `node tools/web-mesh.mjs` pour reconstruire le [modèle web](public/wheel.glb) sans les anciennes textures. Pour une carte de 63 mm, les tasses atteignent environ 8,7 et 9,6 cm de haut quand le cadrage le permet. Écartez ou rapprochez deux doigts pour régler la taille. Un double appui réactive le cadrage automatique.
+- Le suivi attend trois mesures cohérentes et filtre séparément la position dans le cadre, la profondeur et la rotation. Les contrôles numériques se lancent avec `npm run check:math`. Ils fonctionnent sans navigateur ni rendu.
 - MindAR 1.2.5 sous [licence MIT](src/mindar/LICENSE), avec adaptations locales pour Three.js, la lecture vidéo, la gestion des erreurs et le chargement dans le navigateur.

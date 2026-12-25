@@ -2,7 +2,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {makeClay,finish} from './clay.js'
 import {makeSteam} from './steam.js'
-import {makeCocoa} from './cocoa.js'
+import {makeDrink} from './cocoa.js'
+import {glaze} from './glaze.js'
 import {makeStage} from './stage.js'
 import {makeHandle} from './handle.js'
 import {storyTime} from './timing.js'
@@ -23,12 +24,10 @@ function vessel(root,model,letter,i){
  root.add(group)
  const cup=model.getObjectByName('Cup'+letter),handle=model.getObjectByName('Handle'+letter)
  group.add(cup,handle)
- const map=cup.material.map
- map.anisotropy=4
- const mat=finish(map)
+ const mat=finish(glaze(i))
  cup.material=handle.material=mat
  const {Ball,Bowl}=cup.morphTargetDictionary
- const liquid=makeCocoa(group,i)
+ const liquid=makeDrink(group,i)
  const pull=makeHandle(handle)
  return (time,sep)=>{
   if(!(group.visible=time>=2.98))return
@@ -46,7 +45,7 @@ function vessel(root,model,letter,i){
 }
 
 export async function makeStory(root,preview){
- const {scene}=await new GLTFLoader().loadAsync('./cups.glb')
+ const {scene}=await new GLTFLoader().loadAsync('./wheel.glb')
  lighting(root)
  const stage=makeStage(root,preview)
  const clay=makeClay(root,finish())

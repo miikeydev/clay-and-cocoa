@@ -1,12 +1,36 @@
 import * as T from 'three'
 import {paint,tau,sin,cos,generator,mix,smooth,ease} from './helpers.js'
 
+function coffee(){
+ return paint(512,512,c=>{
+  const random=generator(73)
+  c.translate(256,256)
+  const g=c.createRadialGradient(0,0,0,0,0,256)
+  ;['#291515','#32170e','#552412','#9f4f1d','#db9350','#682d11'].forEach((col,i)=>g.addColorStop([0,.66,.82,.914,.98,1][i],col))
+  c.fillStyle=g;c.fillRect(-256,-256,512,512)
+  c.lineCap='round'
+  for(let i=0;i<76;i++){
+   const a=random()*tau
+   c.beginPath();c.arc(-6,-3,195+random()*51,a,a+.06+random()*.72)
+   c.lineWidth=2+random()*8
+   c.strokeStyle=random()<.6?'#ffd18d5c':'#5f220a52';c.stroke()
+  }
+  for(let i=0;i<160;i++){
+   const a=random()*tau,r=212+random()*34
+   c.fillStyle=random()<.53?'#4c220baf':'#ffdc9ab8'
+   c.beginPath();c.arc(cos(a)*r,sin(a)*r,.8+random()**3*5,0,tau);c.fill()
+  }
+  c.strokeStyle='#ffddb98c';c.lineWidth=6
+  c.beginPath();c.arc(0,0,186,3.8,4.52);c.stroke()
+ })
+}
+
 function chocolate(seed){
  return paint(512,512,c=>{
   const random=generator(seed)
   c.translate(256,256)
   const g=c.createRadialGradient(-32,-7,4,0,0,255)
-  ;['#843f25','#71331e','#632611','#401609','#d78035','#63301e'].forEach((col,i)=>g.addColorStop([0,.52,.79,.92,.975,1][i],col))
+  ;['#ac5b37','#94472a','#843a21','#612311','#e39352','#63301e'].forEach((col,i)=>g.addColorStop([0,.52,.79,.92,.975,1][i],col))
   c.fillStyle=g;c.fillRect(-256,-256,512,512)
   for(let i=0;i<120;i++){
    const a=random()*tau
@@ -32,17 +56,17 @@ function chocolate(seed){
  })
 }
 
-export function makeCocoa(group,i){
+export function makeDrink(group,i){
  const profile=i?[[.03,.069],[.055,.079],[.095,.087],[.145,.091],[.195,.095]] :
                  [[.03,.077],[.055,.091],[.095,.099],[.145,.098],[.175,.096]]
  const liquid=new T.Mesh(new T.CircleGeometry(1,56),new T.MeshStandardMaterial({
-  map:chocolate(i+91),roughness:.31,metalness:.03
+  map:i?chocolate(92):coffee(),roughness:i?.44:.26,metalness:0
  }))
  liquid.rotation.x=-Math.PI/2
  group.add(liquid)
  const dollops=[]
- const cream=new T.MeshStandardMaterial({color:0xffe6be,roughness:.75})
- for(let j=0;j<3;j++){
+ const cream=i?new T.MeshStandardMaterial({color:0xffe6be,roughness:.75}):null
+ for(let j=0;j<3*i;j++){
   const puff=new T.Mesh(new T.DodecahedronGeometry(1,1),cream)
   puff.scale.set(.014,.013,.008)
   liquid.add(puff);dollops.push(puff)
@@ -57,7 +81,7 @@ export function makeCocoa(group,i){
   const radius=mix(r,s,(height-a)/(b-a))+.002
   liquid.position.y=height
   liquid.scale.setScalar(radius)
-  liquid.rotation.z=.14*sin(time*1.35+i)
+  liquid.rotation.z=(.018+.12*(1-fill))*sin(time*1.35+i)
   dollops.forEach((puff,j)=>{
    const a=i*3+j*.45+.17*sin(time*.8)
    puff.position.set(cos(a)*(.6-.19*(j%2)),sin(a)*.59,.015+.013*sin(j+time*2))
