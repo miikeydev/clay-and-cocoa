@@ -1,6 +1,7 @@
 import {inBrowser} from './browser.mjs'
 import {writeFile,readFile} from 'node:fs/promises'
 const input=process.argv[2]||'public/target.png'
+const out=process.argv[3]||'public'
 const source=(await readFile(input)).toString('base64')
 await inBrowser(async(page,url)=>{
  await page.goto(url+'tools/blank.html')
@@ -11,7 +12,7 @@ await inBrowser(async(page,url)=>{
   await im.decode()
   const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d')
   const width=canvas.width=im.width,height=canvas.height=im.height
-  if(Math.abs(width/height-210/148)>.03)throw Error('Image A5 paysage attendue')
+  if(![63/88,210/148].some(r=>Math.abs(width/height-r)<.03))throw Error('Image 63 × 88 mm ou A5 paysage attendue')
   ctx.drawImage(im,0,0)
   const c=new Compiler()
   const [target]=await c.compileImageTargets([canvas],()=>{})
@@ -20,7 +21,7 @@ await inBrowser(async(page,url)=>{
   for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384))
   return {mind:btoa(binary),png:canvas.toDataURL().split(',')[1],width,height,points:target.trackingData?.map(t=>t.points?.length)}
  },source)
- await writeFile('public/target.png',Buffer.from(png,'base64'))
- await writeFile('public/targets.mind',Buffer.from(mind,'base64'))
+ await writeFile(out+'/target.png',Buffer.from(png,'base64'))
+ await writeFile(out+'/targets.mind',Buffer.from(mind,'base64'))
  console.log({width,height,points,bytes:Buffer.from(mind,'base64').length})
 })

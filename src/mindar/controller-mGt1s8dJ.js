@@ -4210,7 +4210,7 @@ if (F().get("IS_BROWSER")) {
  */
 const ov = {
   // tslint:disable-next-line:no-require-imports
-  importFetch: () => require("node-fetch")
+  importFetch: () => globalThis.fetch.bind(globalThis)
 };
 let Lu;
 class rv {

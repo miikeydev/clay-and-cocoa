@@ -1,18 +1,43 @@
 import {inBrowser} from './browser.mjs'
 import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
+import {PNG} from 'pngjs'
+import jsQR from 'jsqr'
+const qr=PNG.sync.read(await readFile('print/Toits/QR.png'))
+const decoded=jsQR(qr.data,qr.width,qr.height)
+assert.equal(decoded?.data,'https://miikeydev.github.io/clay-and-cocoa/')
+console.log('QR OK',decoded.data)
 await mkdir('test-output',{recursive:true})
 await inBrowser(async(page,base)=>{
- const url=process.argv[2]||base+'docs/'
+ const study=process.argv[2]==='--card'
+ const url=study?base:process.argv[2]||base+'docs/'
+ if(study){
+  for(const file of ['target.png','targets.mind'])await page.route('**/'+file+'*',r=>r.fulfill({path:'print/'+(process.argv[3]||'Toits')+'/'+file}))
+ }
  const errors=[]
  page.on('pageerror',err=>errors.push(err.message))
  page.setDefaultTimeout(60000)
- await page.goto(url+'?preview=1')
+ await page.goto(url+'?preview=1&t=14')
  await page.waitForSelector('#again:visible')
  await page.waitForTimeout(1000)
  await page.screenshot({path:'test-output/preview.png'})
  await page.click('#again')
+ await page.waitForFunction(()=>+document.querySelector('#stage').dataset.second<2)
  console.log('preview and replay OK')
+ await page.setViewportSize({width:390,height:844})
+ await page.goto(url+'?preview=1&t=14')
+ await page.waitForSelector('#again:visible')
+ await page.screenshot({path:'test-output/portrait.png'})
+ await page.setViewportSize({width:960,height:720})
+ if(!await page.evaluate(()=>!!navigator.mediaDevices && !!HTMLCanvasElement.prototype.captureStream)){
+  await page.goto(url)
+  await page.click('#start')
+  await page.waitForFunction(()=>document.querySelector('#start').textContent==='Réessayer')
+  console.log('Missing camera API fallback OK. Simulated tracking unavailable here.')
+  assert.deepEqual(errors,[])
+  return
+ }
  await page.addInitScript(()=>{
   navigator.mediaDevices.getUserMedia=async()=>{
    const image=new Image()
@@ -22,7 +47,9 @@ await inBrowser(async(page,base)=>{
    c.width=640;c.height=480
    function paint(){
     p.fillStyle='#777';p.fillRect(0,0,640,480)
-    if(!window.hideCard)p.drawImage(image,51,50,538,379)
+    const scale=Math.min(538/image.width,390/image.height)
+    const w=scale*image.width,h=scale*image.height
+    if(!window.hideCard)p.drawImage(image,(640-w)/2,(480-h)/2,w,h)
    }
    setInterval(paint,50);paint()
    return c.captureStream(20)
@@ -30,16 +57,38 @@ await inBrowser(async(page,base)=>{
  })
  await page.goto(url)
  await page.click('#start')
+ if(study){
+  await page.waitForTimeout(5400)
+  console.log(await page.evaluate(()=>[document.querySelector('#note').textContent,document.querySelector('video')?.readyState,performance.getEntriesByType('resource').map(e=>e.name.split('/').at(-1)).slice(-10)]))
+  await page.screenshot({path:'test-output/ar-setup.png'})
+ }
  await page.waitForSelector('#intro',{state:'hidden'})
  await page.waitForSelector('#scan',{state:'hidden'})
- await page.waitForTimeout(1800)
+ await page.waitForFunction(()=>+document.querySelector('#stage').dataset.second>=4)
  await page.screenshot({path:'test-output/tracking.png'})
  console.log('tracked')
  await page.evaluate(()=>window.hideCard=true)
  await page.waitForSelector('#scan:visible')
+ const read=()=>page.locator('#stage').getAttribute('data-second')
+ const paused=await read()
+ await page.waitForTimeout(750)
+ assert.equal(await read(),paused)
  await page.evaluate(()=>window.hideCard=false)
  await page.waitForSelector('#scan',{state:'hidden'})
- console.log('lost and reacquired')
+ assert.ok(Number(await read())>=Number(paused))
+ console.log('paused and reacquired at',paused)
+ await page.waitForSelector('#again:visible')
+ await page.screenshot({path:'test-output/heart.png'})
+ await page.click('#again')
+ await page.waitForSelector('#again',{state:'hidden'})
+ console.log('AR complete, replay OK')
+ await page.addInitScript(()=>{navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}})
+ await page.goto(url)
+ await page.click('#start')
+ await page.waitForFunction(()=>document.querySelector('#start').textContent==='Réessayer')
+ await page.click('a')
+ await page.waitForSelector('#again:visible')
+ console.log('camera denial fallback OK')
  assert.deepEqual(errors,[])
 })
 

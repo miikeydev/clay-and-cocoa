@@ -43,28 +43,4 @@ export function makeClay(root,material){
  }
 }
 
-// Keep the painted UVs of the pottery while the wheel turns.
-// One rising front reveals the glaze under a narrow line of kiln light.
-export function finish(map=null){
- const mat=new T.MeshStandardMaterial({map,roughness:.72,side:T.DoubleSide})
- const fired={value:0}
- mat.userData.fired=fired
- mat.onBeforeCompile=shader=>{
-  shader.uniforms.fired=fired
-  shader.vertexShader='varying vec3 wheel;\n'+shader.vertexShader.replace(
-    '#include <project_vertex>','wheel=transformed;\n#include <project_vertex>')
-  shader.fragmentShader='varying vec3 wheel; uniform float fired;\n'+shader.fragmentShader.replace(
-   '#include <map_fragment>',`#include <map_fragment>
-    float turn = sin(255.0*wheel.y+1.4*sin(45.0*wheel.x)+wheel.z*32.);
-    float curl = sin(wheel.x*61.+wheel.z*31.+wheel.y*86.)*.035 + .032*turn;
-    float grain = fract(sin(dot(floor(wheel*690.),vec3(19.2,78.23,9.3)))*4153.);
-    vec3 clay = vec3(.54,.172,.082)*(1.+curl+.08*grain);
-    float gap=fired*.36-.072-wheel.y+.009*sin(35.*wheel.x+47.*wheel.z)+.004*turn+.003*grain;
-    float coat=smoothstep(-.012,.012,gap);
-    diffuseColor.rgb=mix(clay,diffuseColor.rgb,coat);
-    diffuseColor.rgb+=vec3(.93,.44,.1)*exp(-abs(gap)*180.);
-   `).replace('#include <roughnessmap_fragment>',
-    '#include <roughnessmap_fragment>\nroughnessFactor=mix(.86,.56,coat);')
- }
- return mat
-}
+export {finish} from './pigment.js'

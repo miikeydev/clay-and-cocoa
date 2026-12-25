@@ -2,17 +2,19 @@ import * as T from 'three'
 import {sin,cos,mix,smooth,ease,radial} from './helpers.js'
 
 const V=T.Vector3
-const count=112
+const count=112,columns=9
 // A strip with a soft edge and a twisting core. The two sides use the
 // same endpoints at the point and notch, even while the steam sways.
 function plume(root,side){
  const geo=new T.BufferGeometry(),indices=[],uv=[]
- const pos=new T.BufferAttribute(new Float32Array((count+1)*6),3)
+ const pos=new T.BufferAttribute(new Float32Array((count+1)*columns*3),3)
  geo.setAttribute('position',pos)
  for(let j=0;j<=count;j++){
-  const n=2*j
-  uv.push(-1,j/count,1,j/count)
-  if(j<count)indices.push(n,n+1,n+2,n+1,n+3,n+2)
+  for(let k=0;k<columns;k++){
+   const n=j*columns+k
+   uv.push(2*k/(columns-1)-1,j/count)
+   if(j<count&&k<columns-1)indices.push(n,n+1,n+columns,n+1,n+columns+1,n+columns)
+  }
  }
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(indices)
@@ -43,6 +45,7 @@ function plume(root,side){
       float mist=exp(-pow(abs(v-.42*sin(wave*1.52+side))*3.,2.));
       float alpha=(.24*halo+core*(.36+.38*heart+.14*cos(wave))+ribbon*.31+.26*halo*spark+.23*mist*(1.-heart));
       vec3 color=mix(vec3(1.,.51,.19),vec3(1.,.94,.76),core+.12*ribbon);
+      color=mix(vec3(.46,.13,.025),color,smoothstep(.04,.48,halo));
       gl_FragColor=vec4(color,alpha*strength);
       #include <colorspace_fragment>
     }`
@@ -83,8 +86,10 @@ function plume(root,side){
    const width=mix(.033,.017,smooth(j,25,48))*(.87+.13*sin(j*.17-time*2))*taper
    offset.crossVectors(view,tangent).normalize().multiplyScalar(width)
    const {x,y,z}=points[j]
-   pos.setXYZ(2*j,x+offset.x,y+offset.y,z+offset.z)
-   pos.setXYZ(2*j+1,x-offset.x,y-offset.y,z-offset.z)
+   for(let k=0;k<columns;k++){
+    const f=1-2*k/(columns-1)
+    pos.setXYZ(columns*j+k,x+offset.x*f,y+offset.y*f,z+offset.z*f)
+   }
   }
   pos.needsUpdate=true
  }

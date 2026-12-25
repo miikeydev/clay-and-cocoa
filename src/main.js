@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {makeStory} from './story.js'
+import {makeGilt} from './gilt.js'
 const $=id=>document.getElementById(id)
 const stage=$('stage'),intro=$('intro'),again=$('again'),start=$('start'),scan=$('scan')
 const params=new URLSearchParams(location.search)
@@ -8,15 +9,18 @@ let paused=preview&&params.has('t'),azimuth=0,elevation=.46
 function elapsedFromURL(){return Math.max(0,Number(params.get('t'))||0)}
 let ar,renderer,camera,scene,anchor,elapsed=0,update,tracking=false,started=false
 const root=new T.Group()
-function resize(){
+function placeCamera(){
  const w=stage.clientWidth,h=stage.clientHeight
- renderer.setSize(w,h)
  camera.aspect=w/h
- const d=Math.max(1.21,1.28/camera.aspect)
+ const d=Math.max(1.25,1.30/camera.aspect)
  const radius=d*Math.cos(elevation)
  camera.position.set(radius*Math.sin(azimuth),.18+d*Math.sin(elevation),radius*Math.cos(azimuth))
  camera.lookAt(0,.18,0)
  camera.updateProjectionMatrix()
+}
+function resize(){
+ renderer.setSize(stage.clientWidth,stage.clientHeight)
+ placeCamera()
 }
 async function run(){
  start.disabled=true
@@ -42,14 +46,14 @@ async function run(){
    if(!drag)return
    azimuth=T.MathUtils.clamp(drag[2]-(e.clientX-drag[0])*.005,-.95,.95)
    elevation=T.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.005,.12,1.55)
-   resize()
+   placeCamera()
   }
   stage.onlostpointercapture=()=>{drag=null}
   if(paused)elapsed=elapsedFromURL()
   tracking=true
  }else{
   const {MindARThree}=await import('./mindar/mindar-image-three.prod.js')
-  ar=new MindARThree({container:stage,imageTargetSrc:'./targets.mind',maxTrack:1,
+  ar=new MindARThree({container:stage,imageTargetSrc:'./targets.mind?v=toits',maxTrack:1,
    uiLoading:'no',uiScanning:'no',uiError:'no',warmupTolerance:3,missTolerance:8,filterMinCF:.001,filterBeta:12})
   ;({renderer,camera,scene}=ar)
   renderer.setPixelRatio(Math.min(1.5,devicePixelRatio))
@@ -63,8 +67,19 @@ async function run(){
   scan.hidden=tracking
  }
  update=await story
+ if(import.meta.env.DEV&&preview&&paused){
+  window.frameAt=t=>{
+   elapsed=t
+   update(t,camera)
+   renderer.render(scene,camera)
+   return renderer.domElement
+  }
+ }
  intro.hidden=true
  started=true
+ const marker=ar?.postMatrixs?.[0]?.elements
+ const portrait=marker&&Math.abs(2*marker[13]/marker[0]-88/63)<.01
+ const gilt=portrait?makeGilt(root):null
  let last=performance.now()
  renderer.setAnimationLoop(()=>{
   const now=performance.now(),dt=Math.min(.09,(now-last)/1000)
@@ -72,6 +87,7 @@ async function run(){
   if(tracking&&!document.hidden){
    if(!paused)elapsed+=dt
    update(elapsed,camera)
+   gilt?.(elapsed,camera)
    const second=Math.floor(elapsed)
    if(stage.dataset.second!==String(second))stage.dataset.second=second
    again.hidden=!preview&&elapsed<13
@@ -98,3 +114,4 @@ window.addEventListener('pagehide',stop)
 window.addEventListener('pageshow',e=>{if(e.persisted&&started)location.reload()})
 if(preview)run().catch(fail)
 else start.onclick=()=>run().catch(fail)
+
