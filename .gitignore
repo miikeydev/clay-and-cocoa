@@ -1,0 +1,13 @@
+node_modules/
+*.tgz
+*.blend*
+*.bak
+*.log
+.cache/
+private/
+test-output/
+vendor/
+.env*
+.DS_Store
+
+package/

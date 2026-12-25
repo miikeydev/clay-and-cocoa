@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122637"><link rel="icon" href="data:,">
+<title>Clay &amp; Cocoa</title>
+<link rel="stylesheet" href="./src/main.css"></head>
+<body>
+<div id="stage"></div>
+<main id="intro">
+<svg width="100" height="80" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+<path d="M22 39 Q46 42 73 39 Q73 69 57 70 H39 Q23 69 22 39 M73 44 C95 37 86 63 69 60 M17 74 Q49 77 80 74"/>
+<path d="M41 32 C23 16 42 6 48 19 C54 6 73 16 55 32 M79 8v14m-6-7h12M19 22v8m-4-4h8"/>
+</svg>
+<h1>Clay <i>&amp;</i> Cocoa</h1>
+<p id="note">Pose la carte à plat, puis cadre-la en entier avec ton téléphone.</p>
+<button id="start">Ouvrir la caméra</button>
+<a href="?preview=1">Voir sans caméra</a>
+</main>
+<div id="scan" hidden>Cadre la carte en entier</div>
+<button id="again" hidden>↻ &nbsp; Rejouer</button>
+<script type="module" src="./src/main.js"></script>
+</body></html>
